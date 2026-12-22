@@ -145,6 +145,7 @@
         <button class="nav-item" data-view="events">Timeline</button>
         <button class="nav-item" data-view="arcs">Story Arcs</button>
         <button class="nav-item" data-view="notes">Notes</button>
+        <button class="nav-item" data-view="manuscript">Manuscript</button>
         <button class="nav-item" data-view="wiki">Wiki</button>
         <button class="nav-item" data-view="favourites">Favourites</button>
       </nav>
@@ -356,6 +357,7 @@
       const raw = window.marked ? window.marked.parse(text, { breaks: true, gfm: true }) : text;
       return window.DOMPurify ? window.DOMPurify.sanitize(raw) : raw;
     }
+    function wordCount(s) { return s ? s.trim().split(/\s+/).filter(Boolean).length : 0; }
     function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -427,6 +429,12 @@
         subEl.textContent = "Scratchpad, fragments, and ideas.";
         addLabel.textContent = "New Note";
         await renderGrid("notes", area);
+      } else if (state.view === "manuscript") {
+        titleEl.textContent = "Manuscript";
+        subEl.textContent = "Draft your novel — Parts, Chapters, and the characters in them.";
+        addBtn.style.display = "none";
+        templateBtn.style.display = "none";
+        await renderManuscript(area);
       } else if (state.view === "wiki") {
         titleEl.textContent = "Wiki";
         subEl.textContent = "Lore, factions, history, locations and everything else.";
@@ -685,6 +693,125 @@
 
       content.appendChild(body);
       overlay.appendChild(content);
+      document.body.appendChild(overlay);
+    }
+
+    async function renderManuscript(container) {
+      const chapters = await dbGetAll("manuscript");
+      const wrapper = document.createElement("div");
+      container.appendChild(wrapper);
+
+      const addPartBtn = document.createElement("button");
+      addPartBtn.className = "btn primary";
+      addPartBtn.textContent = "+ New Part / Act";
+      addPartBtn.addEventListener("click", async () => {
+        const name = prompt("Part / Act title:", "Part One");
+        if (!name) return;
+        await dbPut("manuscript", {
+          id: uid(),
+          partTitle: name.trim(),
+          chapterTitle: "Chapter 1",
+          body: "",
+          order: chapters.length,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        });
+        renderView();
+      });
+      wrapper.appendChild(addPartBtn);
+
+      if (!chapters.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.style.marginTop = "1rem";
+        empty.textContent = "No chapters yet.";
+        wrapper.appendChild(empty);
+        return;
+      }
+
+      const partsMap = new Map();
+      for (const ch of [...chapters].sort((a, b) => (a.order || 0) - (b.order || 0))) {
+        const key = ch.partTitle || "Untitled Part";
+        if (!partsMap.has(key)) partsMap.set(key, []);
+        partsMap.get(key).push(ch);
+      }
+
+      for (const [partTitle, chs] of partsMap.entries()) {
+        const partDiv = document.createElement("div");
+        partDiv.className = "card";
+        partDiv.style.marginTop = "1rem";
+
+        const head = document.createElement("div");
+        head.className = "card-head";
+        const h3 = document.createElement("h3");
+        h3.textContent = partTitle;
+        head.appendChild(h3);
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+        const addChBtn = document.createElement("button");
+        addChBtn.className = "btn";
+        addChBtn.textContent = "+ Chapter";
+        addChBtn.addEventListener("click", async () => {
+          await dbPut("manuscript", {
+            id: uid(),
+            partTitle,
+            chapterTitle: `Chapter ${chs.length + 1}`,
+            body: "",
+            order: chapters.length,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          });
+          renderView();
+        });
+        actions.appendChild(addChBtn);
+        head.appendChild(actions);
+        partDiv.appendChild(head);
+
+        for (const ch of chs) {
+          const row = document.createElement("div");
+          row.className = "recent-item";
+          row.style.cursor = "pointer";
+          const left = document.createElement("span");
+          left.textContent = `${ch.chapterTitle || "(Untitled chapter)"} — ${wordCount(ch.body || "")} words`;
+          row.appendChild(left);
+          row.addEventListener("click", () => openManuscriptEditor(ch));
+          partDiv.appendChild(row);
+        }
+        wrapper.appendChild(partDiv);
+      }
+    }
+
+    function openManuscriptEditor(chapter) {
+      const overlay = document.createElement("div");
+      overlay.className = "entry-screen";
+      const top = document.createElement("div");
+      top.className = "entry-topbar";
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "pill-btn";
+      closeBtn.textContent = "✕";
+      closeBtn.addEventListener("click", () => {
+        dbPut("manuscript", { ...chapter, chapterTitle: titleInput.value || "Untitled", body: textarea.value, updatedAt: Date.now() }).then(() => {
+          overlay.remove();
+          renderView();
+        });
+      });
+      top.appendChild(closeBtn);
+      overlay.appendChild(top);
+
+      const body = document.createElement("div");
+      body.className = "entry-body";
+      const titleInput = document.createElement("input");
+      titleInput.className = "title-input";
+      titleInput.value = chapter.chapterTitle || "Chapter";
+      body.appendChild(titleInput);
+      const textarea = document.createElement("textarea");
+      textarea.className = "summary-input";
+      textarea.style.minHeight = "60vh";
+      textarea.value = chapter.body || "";
+      textarea.placeholder = "Begin your chapter…";
+      body.appendChild(textarea);
+      overlay.appendChild(body);
       document.body.appendChild(overlay);
     }
 
@@ -1438,7 +1565,7 @@
 
     if (location.hash) {
       const v = location.hash.slice(1);
-      if (["worlds","characters","events","arcs","notes","wiki","favourites"].includes(v)) {
+      if (["worlds","characters","events","arcs","notes","manuscript","wiki","favourites"].includes(v)) {
         state.view = v;
         document.querySelectorAll(".nav-item").forEach((b) => {
           b.classList.toggle("active", b.dataset.view === v);
