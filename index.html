@@ -102,23 +102,14 @@
     }
     .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
     .card h3 { margin: 0; font-size: 1.08rem; }
-    .card p { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
     .tag-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
     .tag {
       font-size: 0.72rem; background: var(--paper-3); border: 1px solid var(--border);
       border-radius: 999px; padding: 0.15rem 0.6rem; color: var(--ink-soft);
     }
     .tag.cat { color: var(--brass); border-color: var(--brass-soft); background: transparent; }
-    .star-btn { background: transparent; border: none; cursor: pointer; color: var(--brass); opacity: 0.35; padding: 0.1rem; font-size: 1.1rem; }
-    .star-btn.active { opacity: 1; }
     .card-actions { display: flex; gap: 0.4rem; margin-top: 0.4rem; flex-wrap: wrap; }
     .card-actions .btn { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
-    .card-image {
-      width: 100%; aspect-ratio: 4 / 5; max-height: 420px;
-      border-radius: var(--radius-sm);
-      background-size: contain; background-repeat: no-repeat; background-position: center;
-      background-color: var(--paper-3); border: 1px solid var(--border);
-    }
     .modal { position: fixed; inset: 0; background: rgba(20, 26, 40, 0.55); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
     .modal.hidden { display: none; }
     .modal-content {
@@ -147,29 +138,6 @@
       padding: 1rem 1.25rem; border-top: 1px solid var(--border);
       position: sticky; bottom: 0; background: var(--paper-2);
     }
-    .chip-select {
-      display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.5rem;
-      border: 1px solid var(--border); border-radius: var(--radius-sm);
-      background: var(--paper); max-height: 160px; overflow-y: auto;
-    }
-    .chip {
-      font-size: 0.8rem; padding: 0.25rem 0.6rem; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--paper-2); color: var(--ink); cursor: pointer;
-    }
-    .chip.selected { background: var(--brass); border-color: var(--brass); color: #1f2a44; font-weight: bold; }
-    .image-picker { display: flex; flex-direction: column; gap: 0.5rem; border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 0.6rem; background: var(--paper); }
-    .image-picker-preview {
-      width: 100%; aspect-ratio: 4 / 5; max-height: 420px;
-      border-radius: var(--radius-sm);
-      background-size: contain; background-repeat: no-repeat; background-position: center;
-      background-color: var(--paper-3); border: 1px solid var(--border);
-    }
-    .image-picker-actions { display: flex; gap: 0.5rem; }
-    .md-body { line-height: 1.55; color: var(--ink); font-size: 0.92rem; }
-    .md-body h1, .md-body h2, .md-body h3 { margin: 0.6em 0 0.3em; font-size: 1.05rem; }
-    .md-body p { margin: 0.4em 0; }
-    .md-body ul, .md-body ol { margin: 0.4em 0 0.4em 1.2em; padding: 0; }
-    .md-body blockquote { margin: 0.5em 0; padding: 0.2em 0.8em; border-left: 3px solid var(--brass); color: var(--ink-soft); font-style: italic; }
     .empty {
       grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;
       color: var(--ink-soft); background: var(--paper-2);
@@ -183,20 +151,6 @@
       transition: opacity 0.3s ease;
     }
     .toast.hidden { opacity: 0; pointer-events: none; }
-    .ms-part { background: var(--paper-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
-    .ms-part-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
-    .ms-part-title { font-size: 1.15rem; font-weight: bold; margin: 0; }
-    .ms-part-actions { display: flex; gap: 0.4rem; }
-    .ms-chapter-list { display: flex; flex-direction: column; gap: 0.4rem; }
-    .ms-chapter { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.6rem 0.75rem; background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-    .ms-chapter-actions { display: flex; gap: 0.3rem; }
-    .ms-chapter-actions button { background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.75rem; padding: 0.25rem 0.55rem; cursor: pointer; color: var(--ink); }
-    .ms-editor { position: fixed; inset: 0; background: var(--paper); z-index: 150; display: flex; flex-direction: column; }
-    .ms-editor-head { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); background: var(--paper-2); gap: 0.5rem; flex-wrap: wrap; }
-    .ms-editor-title { font-family: inherit; font-size: 1rem; font-weight: bold; border: none; background: transparent; color: var(--ink); flex: 1; min-width: 100px; }
-    .ms-editor-tools { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-    .ms-editor-body { flex: 1; overflow-y: auto; padding: 1rem; max-width: 720px; margin: 0 auto; width: 100%; }
-    .ms-editor-body textarea { width: 100%; min-height: 60vh; font-family: Georgia, serif; font-size: 1.05rem; line-height: 1.65; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--paper-2); color: var(--ink); }
     @media (max-width: 780px) {
       .layout { flex-direction: column; }
       .sidebar { width: 100%; height: auto; flex-direction: row; align-items: center; padding: 0.75rem 1rem; position: static; flex-wrap: wrap; gap: 0.75rem; }
@@ -220,7 +174,7 @@
         </svg>
         <div>
           <div class="brand-name">Quill &amp; Compass</div>
-          <div class="brand-sub">Worlds · Characters · Manuscript</div>
+          <div class="brand-sub">Worlds · Characters · Wiki</div>
         </div>
       </div>
       <nav class="nav">
@@ -229,7 +183,7 @@
         <button class="nav-item" data-view="events">Timeline</button>
         <button class="nav-item" data-view="arcs">Story Arcs</button>
         <button class="nav-item" data-view="notes">Notes</button>
-        <button class="nav-item" data-view="manuscript">Manuscript</button>
+        <button class="nav-item" onclick="location.href='./wiki.html'">Wiki</button>
         <button class="nav-item" data-view="favourites">Favourites</button>
       </nav>
       <div class="sidebar-footer">
@@ -246,12 +200,8 @@
           <p id="page-subtitle" class="subtitle">Forge your realm, one entry at a time.</p>
         </div>
         <div class="header-actions">
-          <div class="search-wrap">
-            <input id="search-input" type="search" placeholder="Search everything…" />
-          </div>
-          <button id="add-btn" class="btn primary">
-            <span id="add-btn-label">New Entry</span>
-          </button>
+          <div class="search-wrap"><input id="search-input" type="search" placeholder="Search everything…" /></div>
+          <button id="add-btn" class="btn primary"><span id="add-btn-label">New Entry</span></button>
         </div>
       </header>
       <section id="content-area"></section>
@@ -287,7 +237,7 @@
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
-          ["worlds", "characters", "events", "arcs", "notes", "manuscript"].forEach((name) => {
+          ["worlds","characters","events","arcs","notes","manuscript","wiki"].forEach((name) => {
             if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: "id" });
           });
         };
@@ -321,15 +271,6 @@
         tx.onerror = () => reject(tx.error);
       });
     }
-    async function dbClear(store) {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, "readwrite");
-        tx.objectStore(store).clear();
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
 
     const SCHEMAS = {
       worlds: [
@@ -338,49 +279,19 @@
         { name: "tags", label: "Tags", type: "text" },
         { name: "summary", label: "Summary", type: "textarea" },
         { name: "details", label: "Details", type: "textarea" },
-        { name: "image", label: "Image", type: "image" },
       ],
       characters: [
         { name: "name", label: "Name", type: "text", required: true },
         { name: "role", label: "Role", type: "text" },
-        { name: "image", label: "Portrait", type: "image" },
         { name: "age", label: "Age", type: "text" },
-        { name: "gender", label: "Gender", type: "text" },
-        { name: "birth", label: "Birth", type: "text" },
-        { name: "species", label: "Species", type: "text" },
-        { name: "country", label: "Country", type: "text" },
-        { name: "language", label: "Language", type: "textarea" },
-        { name: "backstory", label: "Backstory", type: "textarea" },
-        { name: "goal", label: "Goal", type: "textarea" },
-        { name: "trauma", label: "Trauma", type: "textarea" },
-        { name: "obsession", label: "Obsession", type: "textarea" },
-        { name: "mbti", label: "MBTI", type: "text" },
-        { name: "traits", label: "Traits", type: "tags" },
-        { name: "strengths", label: "Strengths", type: "tags" },
-        { name: "weaknesses", label: "Weaknesses", type: "tags" },
-        { name: "archetype", label: "Archetype", type: "textarea" },
-        { name: "conflict", label: "Conflict", type: "textarea" },
-        { name: "motivation", label: "Motivation", type: "textarea" },
-        { name: "height", label: "Height", type: "text" },
-        { name: "weight", label: "Weight", type: "text" },
-        { name: "build", label: "Build", type: "text" },
-        { name: "eyeColor", label: "Eye Colour", type: "textarea" },
-        { name: "hairColor", label: "Hair Colour", type: "textarea" },
-        { name: "clothing", label: "Clothing", type: "textarea" },
-        { name: "expression", label: "Expression", type: "textarea" },
-        { name: "posture", label: "Posture", type: "textarea" },
-        { name: "tics", label: "Tics", type: "textarea" },
-        { name: "voice", label: "Voice", type: "textarea" },
-        { name: "scent", label: "Scent", type: "textarea" },
-        { name: "aesthetic", label: "Aesthetic", type: "textarea" },
         { name: "tags", label: "Tags", type: "text" },
+        { name: "motivation", label: "Motivation", type: "textarea" },
+        { name: "backstory", label: "Backstory", type: "textarea" },
       ],
       events: [
         { name: "title", label: "Title", type: "text", required: true },
         { name: "date", label: "Date", type: "text" },
-        { name: "sortKey", label: "Sort key", type: "text" },
         { name: "description", label: "Description", type: "textarea" },
-        { name: "image", label: "Image", type: "image" },
       ],
       arcs: [
         { name: "title", label: "Title", type: "text", required: true },
@@ -399,8 +310,7 @@
     let currentStore = null;
 
     function uid() { return crypto.randomUUID ? crypto.randomUUID() : "id-" + Math.random().toString(36).slice(2); }
-    function parseTags(s) { return Array.isArray(s) ? s : (s || "").split(",").map(t => t.trim()).filter(Boolean); }
-    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    function parseTags(s) { return (s || "").split(",").map(t => t.trim()).filter(Boolean); }
     function renderMarkdown(text) {
       if (!text) return "";
       const raw = window.marked ? window.marked.parse(text, { breaks: true, gfm: true }) : text;
@@ -413,7 +323,6 @@
       clearTimeout(toast._t);
       toast._t = setTimeout(() => el.classList.add("hidden"), 2200);
     }
-    function wordCount(s) { return s ? s.trim().split(/\s+/).filter(Boolean).length : 0; }
 
     (function() {
       const saved = localStorage.getItem("qc-theme") || "light";
@@ -426,7 +335,7 @@
       localStorage.setItem("qc-theme", next);
     });
 
-    document.querySelectorAll(".nav-item").forEach((btn) => {
+    document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
@@ -448,17 +357,8 @@
       const subEl = document.getElementById("page-subtitle");
       const addBtn = document.getElementById("add-btn");
       const addLabel = document.getElementById("add-btn-label");
-
       area.innerHTML = "";
       addBtn.style.display = "";
-
-      if (state.search && state.view !== "manuscript") {
-        titleEl.textContent = "Search";
-        subEl.textContent = `Results for "${state.search}"`;
-        addBtn.style.display = "none";
-        await renderGlobalSearch(area);
-        return;
-      }
 
       if (state.view === "worlds") {
         titleEl.textContent = "World-Building";
@@ -485,11 +385,6 @@
         subEl.textContent = "Scratchpad, fragments, and ideas.";
         addLabel.textContent = "New Note";
         await renderGrid("notes", area);
-      } else if (state.view === "manuscript") {
-        titleEl.textContent = "Manuscript";
-        subEl.textContent = "Draft your novel.";
-        addBtn.style.display = "none";
-        await renderManuscript(area);
       } else if (state.view === "favourites") {
         titleEl.textContent = "Favourites";
         subEl.textContent = "Your pinned entries.";
@@ -498,19 +393,13 @@
       }
     }
 
-    function passesSearch(item) {
-      if (!state.search) return true;
-      const hay = [item.name, item.title, item.summary, item.details, item.description, item.body, parseTags(item.tags).join(" ")].filter(Boolean).join(" ").toLowerCase();
-      return hay.includes(state.search);
-    }
-
     async function renderGrid(store, container) {
-      const items = (await dbGetAll(store)).filter(passesSearch);
+      const items = await dbGetAll(store);
       const grid = document.createElement("div");
       grid.className = "card-grid";
       container.appendChild(grid);
 
-      if (items.length === 0) {
+      if (!items.length) {
         const empty = document.createElement("div");
         empty.className = "empty";
         empty.textContent = "Nothing here yet.";
@@ -518,575 +407,52 @@
         return;
       }
 
-      items.sort((a, b) => (a.name || a.title || "").localeCompare(b.name || b.title || ""));
-      for (const item of items) grid.appendChild(renderCard(store, item));
-    }
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const title = document.createElement("h3");
+        title.textContent = item.name || item.title || "(Untitled)";
+        card.appendChild(title);
 
-    function renderCard(store, item) {
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const head = document.createElement("div");
-      head.className = "card-head";
-      const title = document.createElement("h3");
-      title.textContent = item.name || item.title || "(Untitled)";
-      if (store === "characters") {
-        title.style.cursor = "pointer";
-        title.addEventListener("click", () => openCharacterView(item));
-      }
-      head.appendChild(title);
-
-      const star = document.createElement("button");
-      star.className = "star-btn" + (item.favourite ? " active" : "");
-      star.textContent = "★";
-      star.addEventListener("click", async () => {
-        item.favourite = !item.favourite;
-        await dbPut(store, item);
-        renderView();
-      });
-      head.appendChild(star);
-      card.appendChild(head);
-
-      if (item.image) {
-        const img = document.createElement("div");
-        img.className = "card-image";
-        img.style.backgroundImage = `url("${item.image}")`;
-        if (store === "characters") {
-          img.style.cursor = "pointer";
-          img.addEventListener("click", () => openCharacterView(item));
-        }
-        card.appendChild(img);
-      }
-
-      if (item.category) {
-        const row = document.createElement("div");
-        row.className = "tag-row";
-        const t = document.createElement("span");
-        t.className = "tag cat";
-        t.textContent = item.category;
-        row.appendChild(t);
-        card.appendChild(row);
-      }
-      if (store === "characters" && item.role) {
-        const row = document.createElement("div");
-        row.className = "tag-row";
-        const t = document.createElement("span");
-        t.className = "tag cat";
-        t.textContent = item.role;
-        row.appendChild(t);
-        card.appendChild(row);
-      }
-
-      const tagList = parseTags(item.tags);
-      if (tagList.length) {
-        const row = document.createElement("div");
-        row.className = "tag-row";
-        for (const tg of tagList) {
-          const s = document.createElement("span");
-          s.className = "tag";
-          s.textContent = tg;
-          row.appendChild(s);
-        }
-        card.appendChild(row);
-      }
-
-      const preview = item.summary || item.motivation || item.backstory || item.description || item.body || "";
-      if (preview) {
-        const p = document.createElement("div");
-        p.className = "md-body";
-        p.innerHTML = renderMarkdown(preview.slice(0, 160) + (preview.length > 160 ? "…" : ""));
-        card.appendChild(p);
-      }
-
-      const actions = document.createElement("div");
-      actions.className = "card-actions";
-
-      if (store === "characters") {
-        const viewBtn = document.createElement("button");
-        viewBtn.className = "btn";
-        viewBtn.textContent = "View";
-        viewBtn.addEventListener("click", () => openCharacterView(item));
-        actions.appendChild(viewBtn);
-      }
-
-      const editBtn = document.createElement("button");
-      editBtn.className = "btn";
-      editBtn.textContent = "Edit";
-      editBtn.addEventListener("click", () => openModal(store, item));
-      actions.appendChild(editBtn);
-
-      const delBtn = document.createElement("button");
-      delBtn.className = "btn danger";
-      delBtn.textContent = "Delete";
-      delBtn.addEventListener("click", async () => {
-        if (confirm(`Delete "${item.name || item.title || "this entry"}"?`)) {
-          await dbDelete(store, item.id);
-          renderView();
-          toast("Deleted");
-        }
-      });
-      actions.appendChild(delBtn);
-
-      card.appendChild(actions);
-      return card;
-    }
-
-    function openCharacterView(item) {
-      const overlay = document.createElement("div");
-      overlay.className = "modal";
-      overlay.style.zIndex = "150";
-
-      const content = document.createElement("div");
-      content.className = "modal-content";
-
-      const header = document.createElement("div");
-      header.className = "modal-header";
-      const h3 = document.createElement("h3");
-      h3.textContent = item.name || "(Untitled)";
-      header.appendChild(h3);
-
-      const headerBtns = document.createElement("div");
-      headerBtns.style.display = "flex";
-      headerBtns.style.gap = "0.4rem";
-
-      const editBtn = document.createElement("button");
-      editBtn.className = "btn";
-      editBtn.textContent = "Edit";
-      editBtn.addEventListener("click", () => {
-        overlay.remove();
-        openModal("characters", item);
-      });
-      headerBtns.appendChild(editBtn);
-
-      const closeBtn = document.createElement("button");
-      closeBtn.className = "icon-btn";
-      closeBtn.textContent = "✕";
-      closeBtn.addEventListener("click", () => overlay.remove());
-      headerBtns.appendChild(closeBtn);
-
-      header.appendChild(headerBtns);
-      content.appendChild(header);
-
-      const body = document.createElement("div");
-      body.style.padding = "1.25rem";
-
-      if (item.image) {
-        const img = document.createElement("div");
-        img.className = "card-image";
-        img.style.backgroundImage = `url("${item.image}")`;
-        img.style.marginBottom = "1rem";
-        body.appendChild(img);
-      }
-
-      if (item.role) {
-        const row = document.createElement("div");
-        row.className = "tag-row";
-        row.style.marginBottom = "1rem";
-        const t = document.createElement("span");
-        t.className = "tag cat";
-        t.textContent = item.role;
-        row.appendChild(t);
-        for (const tg of parseTags(item.tags)) {
-          const s = document.createElement("span");
-          s.className = "tag";
-          s.textContent = tg;
-          row.appendChild(s);
-        }
-        body.appendChild(row);
-      }
-
-      const groups = [
-        { title: "Demographics", keys: ["age", "gender", "birth", "species", "country", "language"] },
-        { title: "Backstory & Motivation", keys: ["backstory", "goal", "trauma", "obsession", "motivation", "conflict"] },
-        { title: "Traits & Personality", keys: ["mbti", "traits", "strengths", "weaknesses", "archetype"] },
-        { title: "Physical Appearance", keys: ["height", "weight", "build", "eyeColor", "hairColor", "clothing", "expression", "posture", "tics", "voice", "scent", "aesthetic"] },
-      ];
-
-      for (const grp of groups) {
-        const filled = grp.keys.filter(k => {
-          const v = item[k];
-          return Array.isArray(v) ? v.length > 0 : (v && String(v).trim() !== "");
-        });
-        if (!filled.length) continue;
-
-        const sec = document.createElement("div");
-        sec.style.marginBottom = "1.25rem";
-        const secTitle = document.createElement("h4");
-        secTitle.textContent = grp.title;
-        secTitle.style.margin = "0 0 0.5rem";
-        secTitle.style.fontSize = "0.78rem";
-        secTitle.style.letterSpacing = "1px";
-        secTitle.style.textTransform = "uppercase";
-        secTitle.style.color = "var(--brass)";
-        sec.appendChild(secTitle);
-
-        for (const k of filled) {
-          const fieldDef = SCHEMAS.characters.find(f => f.name === k);
-          const lblText = fieldDef ? fieldDef.label : k;
-          const val = item[k];
-
-          const wrap = document.createElement("div");
-          wrap.style.marginBottom = "0.75rem";
-
-          const lbl = document.createElement("div");
-          lbl.textContent = lblText;
-          lbl.style.fontSize = "0.72rem";
-          lbl.style.textTransform = "uppercase";
-          lbl.style.color = "var(--ink-soft)";
-          lbl.style.marginBottom = "0.2rem";
-          wrap.appendChild(lbl);
-
-          if (Array.isArray(val)) {
-            const chips = document.createElement("div");
-            chips.className = "tag-row";
-            for (const t of val) {
-              const chip = document.createElement("span");
-              chip.className = "tag";
-              chip.textContent = t;
-              chips.appendChild(chip);
-            }
-            wrap.appendChild(chips);
-          } else if (fieldDef?.type === "textarea") {
-            const div = document.createElement("div");
-            div.className = "md-body";
-            div.innerHTML = renderMarkdown(String(val));
-            wrap.appendChild(div);
-          } else {
-            const div = document.createElement("div");
-            div.textContent = String(val);
-            wrap.appendChild(div);
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+        const editBtn = document.createElement("button");
+        editBtn.className = "btn";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", () => openModal(store, item));
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn danger";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", async () => {
+          if (confirm("Delete this entry?")) {
+            await dbDelete(store, item.id);
+            renderView();
           }
-          sec.appendChild(wrap);
-        }
-        body.appendChild(sec);
-      }
-
-      content.appendChild(body);
-      overlay.appendChild(content);
-      document.body.appendChild(overlay);
-    }
-
-    async function renderGlobalSearch(container) {
-      const q = state.search;
-      const groups = [];
-      for (const store of ["worlds", "characters", "events", "arcs", "notes"]) {
-        const items = (await dbGetAll(store)).filter(passesSearch);
-        if (items.length) groups.push({ label: store, store, items });
-      }
-      if (!groups.length) {
-        const p = document.createElement("p");
-        p.textContent = "No results.";
-        p.style.color = "var(--ink-soft)";
-        container.appendChild(p);
-        return;
-      }
-      for (const g of groups) {
-        const h = document.createElement("h2");
-        h.textContent = `${g.label} (${g.items.length})`;
-        container.appendChild(h);
-        for (const it of g.items) {
-          const btn = document.createElement("button");
-          btn.className = "btn";
-          btn.style.display = "block";
-          btn.style.marginBottom = "0.4rem";
-          btn.textContent = it.name || it.title || "(Untitled)";
-          btn.addEventListener("click", () => openModal(g.store, it));
-          container.appendChild(btn);
-        }
-      }
+        });
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        card.appendChild(actions);
+        grid.appendChild(card);
+      });
     }
 
     async function renderFavourites(container) {
-      let total = 0;
-      for (const store of ["worlds", "characters", "events", "arcs", "notes"]) {
-        const items = (await dbGetAll(store)).filter(i => i.favourite);
-        if (!items.length) continue;
-        total += items.length;
-        const h = document.createElement("h2");
-        h.textContent = store;
-        container.appendChild(h);
-        const grid = document.createElement("div");
-        grid.className = "card-grid";
-        container.appendChild(grid);
-        for (const it of items) grid.appendChild(renderCard(store, it));
-      }
-      if (!total) {
-        const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.textContent = "No favourites yet.";
-        container.appendChild(empty);
-      }
-    }
-
-    async function renderManuscript(container) {
-      const chapters = await dbGetAll("manuscript");
-      const wrapper = document.createElement("div");
-      container.appendChild(wrapper);
-
-      const addPartBtn = document.createElement("button");
-      addPartBtn.className = "btn primary";
-      addPartBtn.textContent = "+ New Part / Act";
-      addPartBtn.addEventListener("click", async () => {
-        const name = prompt("Part / Act title:", "Part One");
-        if (!name) return;
-        await dbPut("manuscript", {
-          id: uid(),
-          partTitle: name.trim(),
-          chapterTitle: "Chapter 1",
-          body: "",
-          order: chapters.length,
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-        });
-        renderView();
-      });
-      wrapper.appendChild(addPartBtn);
-
-      if (!chapters.length) {
-        const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.style.marginTop = "1rem";
-        empty.textContent = "No chapters yet.";
-        wrapper.appendChild(empty);
-        return;
-      }
-
-      const partsMap = new Map();
-      for (const ch of [...chapters].sort((a, b) => (a.order || 0) - (b.order || 0))) {
-        const key = ch.partTitle || "Untitled Part";
-        if (!partsMap.has(key)) partsMap.set(key, []);
-        partsMap.get(key).push(ch);
-      }
-
-      for (const [partTitle, chs] of partsMap.entries()) {
-        const partDiv = document.createElement("div");
-        partDiv.className = "ms-part";
-        partDiv.style.marginTop = "1rem";
-
-        const head = document.createElement("div");
-        head.className = "ms-part-head";
-        const h3 = document.createElement("h3");
-        h3.className = "ms-part-title";
-        h3.textContent = partTitle;
-        head.appendChild(h3);
-
-        const actions = document.createElement("div");
-        actions.className = "ms-part-actions";
-        const addChBtn = document.createElement("button");
-        addChBtn.className = "btn";
-        addChBtn.textContent = "+ Chapter";
-        addChBtn.addEventListener("click", async () => {
-          await dbPut("manuscript", {
-            id: uid(),
-            partTitle,
-            chapterTitle: `Chapter ${chs.length + 1}`,
-            body: "",
-            order: chapters.length,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          });
-          renderView();
-        });
-        actions.appendChild(addChBtn);
-        head.appendChild(actions);
-        partDiv.appendChild(head);
-
-        const list = document.createElement("div");
-        list.className = "ms-chapter-list";
-        for (const ch of chs) {
-          const row = document.createElement("div");
-          row.className = "ms-chapter";
-          const left = document.createElement("div");
-          const t = document.createElement("div");
-          t.style.fontWeight = "bold";
-          t.textContent = ch.chapterTitle || "(Untitled chapter)";
-          left.appendChild(t);
-          const meta = document.createElement("div");
-          meta.style.fontSize = "0.75rem";
-          meta.style.color = "var(--ink-soft)";
-          meta.textContent = `${wordCount(ch.body || "")} words`;
-          left.appendChild(meta);
-          row.appendChild(left);
-
-          const right = document.createElement("div");
-          right.className = "ms-chapter-actions";
-          const openBtn = document.createElement("button");
-          openBtn.textContent = "Open";
-          openBtn.addEventListener("click", () => openManuscriptEditor(ch));
-          right.appendChild(openBtn);
-          const delBtn = document.createElement("button");
-          delBtn.textContent = "Delete";
-          delBtn.addEventListener("click", async () => {
-            if (!confirm(`Delete "${ch.chapterTitle}"?`)) return;
-            await dbDelete("manuscript", ch.id);
-            renderView();
-          });
-          right.appendChild(delBtn);
-          row.appendChild(right);
-          list.appendChild(row);
-        }
-        partDiv.appendChild(list);
-        wrapper.appendChild(partDiv);
-      }
-    }
-
-    function openManuscriptEditor(chapter) {
-      const overlay = document.createElement("div");
-      overlay.className = "ms-editor";
-
-      const head = document.createElement("div");
-      head.className = "ms-editor-head";
-      const titleInput = document.createElement("input");
-      titleInput.className = "ms-editor-title";
-      titleInput.value = chapter.chapterTitle || "Chapter";
-
-      const tools = document.createElement("div");
-      tools.className = "ms-editor-tools";
-      const saveBtn = document.createElement("button");
-      saveBtn.className = "btn primary";
-      saveBtn.textContent = "Save";
-      saveBtn.addEventListener("click", async () => {
-        await dbPut("manuscript", { ...chapter, chapterTitle: titleInput.value || "Untitled", body: textarea.value, updatedAt: Date.now() });
-        toast("Saved");
-      });
-      const closeBtn = document.createElement("button");
-      closeBtn.className = "btn";
-      closeBtn.textContent = "Close";
-      closeBtn.addEventListener("click", async () => {
-        await dbPut("manuscript", { ...chapter, chapterTitle: titleInput.value || "Untitled", body: textarea.value, updatedAt: Date.now() });
-        overlay.remove();
-        renderView();
-      });
-      tools.appendChild(saveBtn);
-      tools.appendChild(closeBtn);
-      head.appendChild(titleInput);
-      head.appendChild(tools);
-      overlay.appendChild(head);
-
-      const body = document.createElement("div");
-      body.className = "ms-editor-body";
-      const textarea = document.createElement("textarea");
-      textarea.value = chapter.body || "";
-      body.appendChild(textarea);
-      overlay.appendChild(body);
-      document.body.appendChild(overlay);
+      const p = document.createElement("p");
+      p.textContent = "No favourites yet.";
+      container.appendChild(p);
     }
 
     async function buildFormFields(store) {
       const fieldsEl = document.getElementById("form-fields");
       fieldsEl.innerHTML = "";
       for (const field of SCHEMAS[store]) {
-        if (field.type === "image") {
-          const wrapper = document.createElement("div");
-          wrapper.className = "field";
-          const label = document.createElement("label");
-          label.textContent = field.label;
-          wrapper.appendChild(label);
-
-          const picker = document.createElement("div");
-          picker.className = "image-picker";
-          picker.dataset.imageField = field.name;
-          const preview = document.createElement("div");
-          preview.className = "image-picker-preview";
-          picker.appendChild(preview);
-
-          const actions = document.createElement("div");
-          actions.className = "image-picker-actions";
-          const fileInput = document.createElement("input");
-          fileInput.type = "file";
-          fileInput.accept = "image/*";
-          fileInput.hidden = true;
-          const chooseBtn = document.createElement("button");
-          chooseBtn.type = "button";
-          chooseBtn.className = "btn";
-          chooseBtn.textContent = "Choose image…";
-          chooseBtn.addEventListener("click", () => fileInput.click());
-          const clearBtn = document.createElement("button");
-          clearBtn.type = "button";
-          clearBtn.className = "btn";
-          clearBtn.textContent = "Remove";
-          clearBtn.addEventListener("click", () => {
-            preview.style.backgroundImage = "";
-            picker.dataset.imageValue = "";
-          });
-          actions.appendChild(chooseBtn);
-          actions.appendChild(clearBtn);
-          actions.appendChild(fileInput);
-          picker.appendChild(actions);
-          wrapper.appendChild(picker);
-
-          fileInput.addEventListener("change", () => {
-            const f = fileInput.files[0];
-            if (!f) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-              preview.style.backgroundImage = `url("${reader.result}")`;
-              picker.dataset.imageValue = reader.result;
-            };
-            reader.readAsDataURL(f);
-          });
-
-          wrapper._setImageValue = (dataUrl) => {
-            picker.dataset.imageValue = dataUrl || "";
-            preview.style.backgroundImage = dataUrl ? `url("${dataUrl}")` : "";
-          };
-          fieldsEl.appendChild(wrapper);
-          continue;
-        }
-
-        if (field.type === "tags") {
-          const wrapper = document.createElement("div");
-          wrapper.className = "field";
-          const label = document.createElement("label");
-          label.textContent = field.label;
-          wrapper.appendChild(label);
-          const chipBox = document.createElement("div");
-          chipBox.className = "chip-select";
-          chipBox.dataset.tagsField = field.name;
-          const inputRow = document.createElement("div");
-          inputRow.style.display = "flex";
-          inputRow.style.gap = "0.4rem";
-          inputRow.style.marginTop = "0.4rem";
-          const input = document.createElement("input");
-          input.type = "text";
-          input.placeholder = "+ Add tag…";
-          input.style.flex = "1";
-          const addBtn = document.createElement("button");
-          addBtn.type = "button";
-          addBtn.className = "btn";
-          addBtn.textContent = "Add";
-          const addTag = () => {
-            const val = input.value.trim();
-            if (!val) return;
-            const chip = document.createElement("button");
-            chip.type = "button";
-            chip.className = "chip selected";
-            chip.textContent = val;
-            chip.addEventListener("click", () => chip.remove());
-            chipBox.appendChild(chip);
-            input.value = "";
-          };
-          addBtn.addEventListener("click", addTag);
-          input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addTag(); } });
-          inputRow.appendChild(input);
-          inputRow.appendChild(addBtn);
-          wrapper.appendChild(chipBox);
-          wrapper.appendChild(inputRow);
-          fieldsEl.appendChild(wrapper);
-          continue;
-        }
-
         const wrapper = document.createElement("div");
         wrapper.className = "field";
         const label = document.createElement("label");
         label.textContent = field.label;
         wrapper.appendChild(label);
-
-        let input;
-        if (field.type === "textarea") input = document.createElement("textarea");
-        else { input = document.createElement("input"); input.type = "text"; }
+        const input = field.type === "textarea" ? document.createElement("textarea") : document.createElement("input");
         input.id = `field-${field.name}`;
-        if (field.required) input.required = true;
         wrapper.appendChild(input);
         fieldsEl.appendChild(wrapper);
       }
@@ -1095,34 +461,11 @@
     async function openModal(store, item = null) {
       currentStore = store;
       editingId = item ? item.id : null;
-      document.getElementById("modal-title").textContent = (item ? "Edit " : "New ") + store;
       await buildFormFields(store);
-
       if (item) {
         for (const field of SCHEMAS[store]) {
-          if (field.type === "image") {
-            const picker = document.querySelector(`[data-image-field="${field.name}"]`);
-            const wrapper = picker?.closest(".field");
-            if (wrapper && wrapper._setImageValue) wrapper._setImageValue(item[field.name] || "");
-            continue;
-          }
-          if (field.type === "tags") {
-            const box = document.querySelector(`[data-tags-field="${field.name}"]`);
-            if (!box) continue;
-            box.innerHTML = "";
-            const list = Array.isArray(item[field.name]) ? item[field.name] : parseTags(item[field.name]);
-            for (const t of list) {
-              const chip = document.createElement("button");
-              chip.type = "button";
-              chip.className = "chip selected";
-              chip.textContent = t;
-              chip.addEventListener("click", () => chip.remove());
-              box.appendChild(chip);
-            }
-            continue;
-          }
           const el = document.getElementById(`field-${field.name}`);
-          if (el) el.value = field.name === "tags" ? parseTags(item.tags).join(", ") : (item[field.name] || "");
+          if (el) el.value = item[field.name] || "";
         }
       }
       document.getElementById("modal").classList.remove("hidden");
@@ -1137,25 +480,11 @@
 
     document.getElementById("modal-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const data = { id: editingId || uid(), createdAt: Date.now(), updatedAt: Date.now() };
-      const existing = editingId ? (await dbGetAll(currentStore)).find(i => i.id === editingId) : null;
-      if (existing?.favourite) data.favourite = true;
-
+      const data = { id: editingId || uid() };
       for (const field of SCHEMAS[currentStore]) {
-        if (field.type === "image") {
-          const picker = document.querySelector(`[data-image-field="${field.name}"]`);
-          data[field.name] = picker?.dataset.imageValue || "";
-          continue;
-        }
-        if (field.type === "tags") {
-          const box = document.querySelector(`[data-tags-field="${field.name}"]`);
-          data[field.name] = box ? [...box.querySelectorAll(".chip")].map(c => c.textContent) : [];
-          continue;
-        }
         const el = document.getElementById(`field-${field.name}`);
-        if (el) data[field.name] = field.name === "tags" ? parseTags(el.value) : el.value.trim();
+        if (el) data[field.name] = el.value.trim();
       }
-
       await dbPut(currentStore, data);
       closeModal();
       renderView();
@@ -1163,44 +492,53 @@
     });
 
     document.getElementById("add-btn").addEventListener("click", () => {
-      const map = { worlds: "worlds", characters: "characters", events: "events", arcs: "arcs", notes: "notes" };
-      if (map[state.view]) openModal(map[state.view]);
+      if (SCHEMAS[state.view]) openModal(state.view);
     });
 
     document.getElementById("save-file-btn").addEventListener("click", async () => {
-      const [worlds, characters, events, arcs, notes, manuscript] = await Promise.all([
-        dbGetAll("worlds"), dbGetAll("characters"), dbGetAll("events"),
-        dbGetAll("arcs"), dbGetAll("notes"), dbGetAll("manuscript")
-      ]);
-      const data = JSON.stringify({ app: "Quill & Compass", savedAt: new Date().toISOString(), worlds, characters, events, arcs, notes, manuscript }, null, 2);
-      const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+      const stores = ["worlds","characters","events","arcs","notes","manuscript","wiki"];
+      const data = {};
+      for (const s of stores) data[s] = await dbGetAll(s);
+      const blob = new Blob([JSON.stringify({ app: "Quill & Compass", ...data }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "quill-compass-my-novel.json";
+      a.download = "quill-compass-backup.json";
       a.click();
       URL.revokeObjectURL(url);
-      toast("Saved to Files");
+      toast("Saved");
     });
 
     document.getElementById("load-file-btn").addEventListener("click", () => {
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = "application/json,.json";
+      input.accept = ".json,application/json";
       input.onchange = async () => {
-        const file = input.files[0];
-        if (!file) return;
+        const f = input.files[0];
+        if (!f) return;
+        const text = await f.text();
         try {
-          const data = JSON.parse(await file.text());
-          for (const store of ["worlds", "characters", "events", "arcs", "notes", "manuscript"]) {
-            await dbClear(store);
-            for (const it of data[store] || []) await dbPut(store, it);
+          const data = JSON.parse(text);
+          const db = await openDB();
+          const stores = ["worlds","characters","events","arcs","notes","manuscript","wiki"];
+          const tx = db.transaction(stores, "readwrite");
+          for (const s of stores) {
+            const os = tx.objectStore(s);
+            os.clear();
+            for (const it of data[s] || []) os.put(it);
           }
-          renderView();
-          toast("Loaded from Files");
-        } catch { toast("Could not load file"); }
+          tx.oncomplete = () => { renderView(); toast("Loaded"); };
+        } catch {
+          toast("Could not load file");
+        }
       };
       input.click();
     });
+
+    if (location.hash) {
+      const v = location.hash.slice(1);
+      if (["worlds","characters","events","arcs","notes","favourites"].includes(v)) state.view = v;
+    }
 
     renderView();
   </script>
