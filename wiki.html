@@ -19,25 +19,10 @@
       --accent: #e27a4d;
       --accent-soft: rgba(226, 122, 77, 0.16);
       --accent-border: rgba(226, 122, 77, 0.45);
-      --danger: #d65a4a;
-      --radius: 14px;
-      --radius-sm: 10px;
-    }
-    [data-theme="light"] {
-      --bg: #f6f1e4;
-      --surface: #ffffff;
-      --surface-2: #efe8d6;
-      --surface-3: #e5dcc6;
-      --border: #d9ccb0;
-      --text: #1f2a44;
-      --muted: #5a6785;
-      --accent: #b05e32;
-      --accent-soft: rgba(176, 94, 50, 0.12);
-      --accent-border: rgba(176, 94, 50, 0.4);
     }
     * { box-sizing: border-box; }
     html, body {
-      margin: 0; height: 100%;
+      margin: 0; min-height: 100%;
       background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -49,32 +34,37 @@
       min-height: 100vh; padding: 1rem 1rem 6rem;
       display: flex; flex-direction: column;
     }
-
     .top-nav {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0.25rem 0; margin-bottom: 0.75rem;
+      padding: 0.25rem 0; margin-bottom: 0.5rem;
     }
     .back-btn {
       background: transparent; border: none; color: var(--accent);
       font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em;
       text-transform: uppercase; cursor: pointer; padding: 0.3rem 0;
-      display: inline-flex; align-items: center; gap: 0.35rem;
     }
     .breadcrumb { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
 
+    .page-title-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      margin: 0.2rem 0 1rem;
+    }
     .page-title {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 2rem; font-weight: 700; margin: 0.2rem 0 1rem;
-      letter-spacing: -0.01em;
+      font-size: 2rem; font-weight: 700; margin: 0;
+    }
+    .new-entry-top-btn {
+      background: var(--accent); color: #160f0b; border: none;
+      border-radius: 10px; padding: 0.6rem 0.9rem;
+      font-size: 0.85rem; font-weight: 800; cursor: pointer;
+      white-space: nowrap;
     }
 
-    .search-row {
-      display: flex; gap: 0.5rem; margin-bottom: 0.9rem;
-    }
+    .search-row { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; }
     .search-box {
       flex: 1; display: flex; align-items: center; gap: 0.6rem;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 0.65rem 0.9rem;
+      border-radius: 14px; padding: 0.65rem 0.9rem;
     }
     .search-box input {
       flex: 1; background: transparent; border: none; outline: none;
@@ -82,10 +72,9 @@
     }
     .search-box input::placeholder { color: var(--muted); }
     .icon-square-btn {
-      width: 44px; height: 44px; border-radius: var(--radius);
+      width: 44px; height: 44px; border-radius: 14px;
       background: var(--surface); border: 1px solid var(--border);
       color: var(--text); display: grid; place-items: center; cursor: pointer;
-      flex-shrink: 0;
     }
 
     .wiki-toolbar {
@@ -95,13 +84,13 @@
     .cat-picker-btn {
       display: inline-flex; align-items: center; gap: 0.5rem;
       background: var(--accent); color: #160f0b; border: none;
-      border-radius: var(--radius-sm); padding: 0.55rem 0.85rem;
+      border-radius: 10px; padding: 0.55rem 0.85rem;
       font-weight: 800; font-size: 0.78rem; letter-spacing: 0.08em;
       text-transform: uppercase; cursor: pointer;
     }
     .view-toggle {
       display: inline-flex; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-sm); padding: 0.2rem; gap: 0.2rem;
+      border-radius: 10px; padding: 0.2rem; gap: 0.2rem;
     }
     .view-toggle button {
       background: transparent; border: none; color: var(--muted);
@@ -114,18 +103,16 @@
       position: absolute; top: calc(100% + 0.4rem); left: 0;
       width: min(300px, 85vw);
       background: #141210; border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 0.4rem;
+      border-radius: 14px; padding: 0.4rem;
       box-shadow: 0 18px 40px rgba(0,0,0,0.55); z-index: 50;
     }
-    [data-theme="light"] .cat-dropdown { background: var(--surface); }
     .cat-dropdown.hidden { display: none; }
     .cat-option {
       width: 100%; display: flex; align-items: center; justify-content: space-between;
-      padding: 0.7rem 0.8rem; border-radius: var(--radius-sm);
+      padding: 0.7rem 0.8rem; border-radius: 10px;
       background: transparent; border: none; color: var(--text);
       font-size: 0.92rem; font-weight: 600; cursor: pointer; text-align: left;
     }
-    .cat-option:hover { background: var(--surface-2); }
     .cat-option.selected {
       background: var(--accent-soft); color: var(--accent);
       border: 1px solid var(--accent-border);
@@ -137,25 +124,28 @@
     }
     .wiki-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 0.85rem;
+      border-radius: 14px; padding: 0.85rem;
       display: flex; flex-direction: column; gap: 0.45rem;
       cursor: pointer; text-align: left; color: var(--text);
-      position: relative;
+      width: 100%;
     }
     .wiki-card.new-card {
-      border-style: dashed; align-items: center; justify-content: center;
-      min-height: 110px; color: var(--muted); font-size: 0.85rem;
+      border: 1px dashed var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--text);
+      align-items: center; justify-content: center;
+      min-height: 110px;
+      font-size: 0.95rem; font-weight: 800;
+      display: flex; flex-direction: column; gap: 0.25rem;
     }
     .wiki-card-thumb {
-      width: 100%; height: 96px; border-radius: var(--radius-sm);
+      width: 100%; height: 96px; border-radius: 10px;
       background-size: cover; background-position: center;
       background-color: var(--surface-3);
     }
     .wiki-card-title { font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
-    .wiki-card-sub { font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
     .wiki-card-refine { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 
-    /* Full-screen Entry Editor / Viewer */
     .entry-screen {
       position: fixed; inset: 0; background: var(--bg); z-index: 100;
       overflow-y: auto; display: flex; flex-direction: column;
@@ -177,7 +167,6 @@
       max-width: 720px; width: 100%; margin: 0 auto;
       padding: 0 1rem 5rem; display: flex; flex-direction: column; gap: 1.1rem;
     }
-
     .entry-image-frame {
       width: 180px; height: 230px; margin: 0 auto;
       border: 1px solid var(--border); border-radius: 8px;
@@ -189,7 +178,6 @@
       background-size: cover; background-position: center;
       background-color: var(--surface-3);
     }
-
     .section-kicker {
       font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em;
       text-transform: uppercase; color: var(--accent);
@@ -205,7 +193,6 @@
       font-family: Georgia, serif; font-size: 2rem; font-weight: 700;
       line-height: 1.15; margin: 0 0 0.4rem;
     }
-
     .meta-field { display: flex; flex-direction: column; gap: 0.3rem; }
     .meta-label {
       font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em;
@@ -213,11 +200,10 @@
     }
     .meta-select {
       background: var(--surface); border: 1px solid var(--border);
-      color: var(--text); border-radius: var(--radius-sm);
+      color: var(--text); border-radius: 10px;
       padding: 0.7rem 0.85rem; font-size: 0.9rem; font-weight: 600;
       width: fit-content; min-width: 190px;
     }
-
     .inline-tag-row {
       display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
       border-bottom: 1px solid var(--border); padding: 0.55rem 0;
@@ -234,18 +220,15 @@
       color: var(--text); border-radius: 6px; padding: 0.25rem 0.55rem;
       font-size: 0.78rem; cursor: pointer;
     }
-
     .attrs-header {
       display: flex; align-items: center; justify-content: space-between;
       margin-top: 0.6rem;
     }
     .trash-btn { background: transparent; border: none; color: var(--muted); font-size: 1rem; cursor: pointer; }
-
     .attr-row {
       border-bottom: 1px solid var(--border);
       padding: 0.75rem 0;
       display: flex; flex-direction: column; gap: 0.35rem;
-      position: relative;
     }
     .attr-top {
       display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
@@ -257,7 +240,6 @@
     }
     .attr-controls { display: flex; gap: 0.45rem; color: var(--muted); font-size: 0.8rem; }
     .attr-controls button { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 0.1rem; }
-
     .attr-value-input {
       width: 100%; background: transparent; border: none; outline: none;
       color: var(--text); font-family: Georgia, serif; font-style: italic;
@@ -276,7 +258,6 @@
       font-family: Georgia, serif; font-style: italic; font-size: 0.85rem;
       cursor: pointer; padding: 0.3rem;
     }
-
     .add-attr-bar {
       display: flex; gap: 1.25rem; align-items: center;
       padding: 0.85rem 0; border-top: 1px solid var(--border);
@@ -287,17 +268,13 @@
       font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em;
       text-transform: uppercase; cursor: pointer;
     }
-
     .summary-body {
       font-family: Georgia, "Times New Roman", serif;
       font-size: 1.08rem; line-height: 1.65; color: var(--text);
       background: transparent; border: none; outline: none;
       width: 100%; min-height: 180px; resize: vertical;
-      white-space: pre-wrap;
     }
     .summary-rendered { font-family: Georgia, serif; font-size: 1.05rem; line-height: 1.65; }
-    .summary-rendered h1, .summary-rendered h2, .summary-rendered h3 { margin: 0.7em 0 0.3em; }
-    .summary-rendered p { margin: 0.65em 0; }
 
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 110;
@@ -325,12 +302,12 @@
     .modal-backdrop.hidden { display: none; }
     .modal-box {
       width: min(420px, 100%); background: var(--surface);
-      border: 1px solid var(--border); border-radius: var(--radius);
+      border: 1px solid var(--border); border-radius: 14px;
       padding: 1.1rem; display: flex; flex-direction: column; gap: 0.75rem;
     }
-    .modal-box input, .modal-box textarea {
+    .modal-box input {
       width: 100%; background: var(--bg); border: 1px solid var(--border);
-      border-radius: var(--radius-sm); padding: 0.65rem; color: var(--text);
+      border-radius: 10px; padding: 0.65rem; color: var(--text);
       font-size: 0.95rem;
     }
   </style>
@@ -342,14 +319,17 @@
       <span class="breadcrumb">◆ Wiki</span>
     </div>
 
-    <h1 class="page-title">Wiki</h1>
+    <div class="page-title-row">
+      <h1 class="page-title">Wiki</h1>
+      <button class="new-entry-top-btn" id="new-entry-top-btn">+ New Note</button>
+    </div>
 
     <div class="search-row">
       <div class="search-box">
         <span style="color:var(--muted)">⌕</span>
         <input id="wiki-search" type="search" placeholder="Search…" />
       </div>
-      <button class="icon-square-btn" title="Filter / sort">⌄</button>
+      <button class="icon-square-btn">⌄</button>
     </div>
 
     <div class="wiki-toolbar">
@@ -361,7 +341,6 @@
         <button id="grid-view-btn" class="active">▤</button>
         <button id="list-view-btn">☰</button>
       </div>
-
       <div class="cat-dropdown hidden" id="cat-dropdown"></div>
     </div>
 
@@ -412,7 +391,6 @@
         req.onerror = () => reject(req.error);
       });
     }
-
     async function dbAll(store) {
       const db = await openDB();
       return new Promise((resolve, reject) => {
@@ -430,15 +408,6 @@
         tx.onerror = () => reject(tx.error);
       });
     }
-    async function dbDel(store, id) {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, "readwrite");
-        tx.objectStore(store).delete(id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
 
     const CATEGORIES = [
       { id: "history", label: "HISTORY", icon: "🏛", refinements: ["Era", "Event", "War", "Treaty", "Ancient Era"] },
@@ -451,13 +420,7 @@
       { id: "families", label: "FAMILIES", icon: "👥", refinements: ["Dynasty", "Clan", "Bloodline", "Noble House"] },
     ];
 
-    const state = {
-      category: "history",
-      viewMode: "grid",
-      search: "",
-      editing: null, // item object currently in editor/viewer
-      reading: false,
-    };
+    const state = { category: "history", viewMode: "grid", search: "", editing: null, reading: false };
 
     function uid() { return crypto.randomUUID ? crypto.randomUUID() : "id-" + Math.random().toString(36).slice(2); }
     function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
@@ -467,7 +430,6 @@
       return window.DOMPurify ? window.DOMPurify.sanitize(raw) : raw;
     }
 
-    // Build category dropdown
     function renderCategoryDropdown() {
       const dd = document.getElementById("cat-dropdown");
       dd.innerHTML = "";
@@ -512,6 +474,7 @@
       state.search = e.target.value.trim().toLowerCase();
       renderWikiList();
     });
+    document.getElementById("new-entry-top-btn").addEventListener("click", () => openEntryEditor(null));
 
     async function renderWikiList() {
       const container = document.getElementById("wiki-content");
@@ -528,15 +491,16 @@
       grid.className = "wiki-grid";
       container.appendChild(grid);
 
-      // New note card
       const newCard = document.createElement("button");
+      newCard.type = "button";
       newCard.className = "wiki-card new-card";
-      newCard.textContent = "+ New Note";
+      newCard.innerHTML = `<span style="font-size:1.5rem;line-height:1">+</span><span>New Note</span>`;
       newCard.addEventListener("click", () => openEntryEditor(null));
       grid.appendChild(newCard);
 
       for (const it of items) {
         const card = document.createElement("button");
+        card.type = "button";
         card.className = "wiki-card";
         card.addEventListener("click", () => openEntryEditor(it));
         let html = "";
@@ -566,7 +530,6 @@
     }
 
     function openEntryEditor(item) {
-      const isNew = !item;
       state.editing = item ? JSON.parse(JSON.stringify(item)) : blankEntry();
       state.reading = false;
       document.getElementById("entry-screen").classList.remove("hidden");
@@ -584,14 +547,12 @@
         const saveBtn = document.createElement("button");
         saveBtn.className = "pill-icon-btn primary";
         saveBtn.textContent = "💾";
-        saveBtn.title = "Save";
         saveBtn.addEventListener("click", saveEntry);
         topbar.appendChild(saveBtn);
       } else {
         const editBtn = document.createElement("button");
         editBtn.className = "pill-icon-btn primary";
         editBtn.textContent = "✎";
-        editBtn.title = "Edit";
         editBtn.addEventListener("click", () => { state.reading = false; renderEntryScreen(); });
         topbar.appendChild(editBtn);
       }
@@ -603,7 +564,6 @@
 
       body.innerHTML = "";
 
-      // Image
       const frame = document.createElement("div");
       frame.className = "entry-image-frame";
       const preview = document.createElement("div");
@@ -631,7 +591,6 @@
       }
       body.appendChild(frame);
 
-      // Identification
       const idKicker = document.createElement("div");
       idKicker.className = "section-kicker";
       idKicker.textContent = "IDENTIFICATION";
@@ -651,7 +610,6 @@
         body.appendChild(titleInput);
       }
 
-      // Category
       const catField = document.createElement("div");
       catField.className = "meta-field";
       catField.innerHTML = `<div class="meta-label">CATEGORY</div>`;
@@ -677,7 +635,6 @@
       }
       body.appendChild(catField);
 
-      // Refinement
       const refineField = document.createElement("div");
       refineField.className = "meta-field";
       refineField.innerHTML = `<div class="meta-label">REFINEMENT</div>`;
@@ -707,7 +664,6 @@
       }
       body.appendChild(refineField);
 
-      // Group
       const groupField = document.createElement("div");
       groupField.className = "meta-field";
       groupField.innerHTML = `<div class="meta-label">GROUP</div>`;
@@ -725,12 +681,9 @@
       }
       body.appendChild(groupField);
 
-      // Tags
       body.appendChild(buildInlineList("Tags:", item.tags || [], (next) => { item.tags = next; }, reading));
-      // Aliases
       body.appendChild(buildInlineList("Aliases:", item.aliases || [], (next) => { item.aliases = next; }, reading));
 
-      // Attributes header
       const attrsHeader = document.createElement("div");
       attrsHeader.className = "attrs-header";
       attrsHeader.innerHTML = `<div class="section-kicker" style="margin:0">ATTRIBUTES</div>`;
@@ -743,7 +696,6 @@
       }
       body.appendChild(attrsHeader);
 
-      // Attributes list
       const attrs = Array.isArray(item.attributes) ? item.attributes : [];
       if (attrs.length) {
         for (let i = 0; i < attrs.length; i++) {
@@ -795,7 +747,6 @@
         body.appendChild(addBar);
       }
 
-      // Summary
       const sumKicker = document.createElement("div");
       sumKicker.className = "section-kicker";
       sumKicker.textContent = "SUMMARY";
@@ -819,7 +770,6 @@
     function buildInlineList(labelText, values, onChange, reading) {
       const row = document.createElement("div");
       row.className = "inline-tag-row";
-
       const lbl = document.createElement("span");
       lbl.className = "inline-tag-label";
       lbl.textContent = labelText;
@@ -830,7 +780,6 @@
         pill.className = "tag-pill";
         pill.textContent = v;
         if (!reading) {
-          pill.title = "Tap to remove";
           pill.addEventListener("click", () => {
             const next = values.slice();
             next.splice(idx, 1);
@@ -855,7 +804,6 @@
         });
         row.appendChild(inp);
       }
-
       return row;
     }
 
@@ -868,17 +816,13 @@
       const nameInput = document.createElement("input");
       nameInput.className = "attr-name-input";
       nameInput.value = attr.name || "";
-      if (!reading) {
-        nameInput.addEventListener("input", () => { attr.name = nameInput.value; });
-      } else {
-        nameInput.readOnly = true;
-      }
+      if (!reading) nameInput.addEventListener("input", () => { attr.name = nameInput.value; });
+      else nameInput.readOnly = true;
       top.appendChild(nameInput);
 
       if (!reading) {
         const controls = document.createElement("div");
         controls.className = "attr-controls";
-
         if (attr.type === "text") {
           const toChips = document.createElement("button");
           toChips.textContent = "☷";
@@ -902,26 +846,10 @@
           });
           controls.appendChild(toText);
         }
-
-        const moveUp = document.createElement("button");
-        moveUp.textContent = "↑";
-        moveUp.addEventListener("click", () => {
-          if (index > 0) {
-            const arr = item.attributes;
-            [arr[index - 1], arr[index]] = [arr[index], arr[index - 1]];
-            renderEntryScreen();
-          }
-        });
-        controls.appendChild(moveUp);
-
         const del = document.createElement("button");
         del.textContent = "✕";
-        del.addEventListener("click", () => {
-          item.attributes.splice(index, 1);
-          renderEntryScreen();
-        });
+        del.addEventListener("click", () => { item.attributes.splice(index, 1); renderEntryScreen(); });
         controls.appendChild(del);
-
         top.appendChild(controls);
       }
       row.appendChild(top);
@@ -954,11 +882,7 @@
             const chip = document.createElement("span");
             chip.className = "attr-chip";
             chip.textContent = t;
-            chip.title = "Tap to remove";
-            chip.addEventListener("click", () => {
-              attr.items.splice(i, 1);
-              renderEntryScreen();
-            });
+            chip.addEventListener("click", () => { attr.items.splice(i, 1); renderEntryScreen(); });
             wrap.appendChild(chip);
           });
           const add = document.createElement("button");
@@ -987,16 +911,12 @@
           row.appendChild(ta);
         }
       }
-
       return row;
     }
 
     async function saveEntry() {
       const item = state.editing;
-      if (!item.title || !item.title.trim()) {
-        alert("Please enter a title.");
-        return;
-      }
+      if (!item.title || !item.title.trim()) { alert("Please enter a title."); return; }
       item.updatedAt = Date.now();
       await dbPut(STORE, item);
       state.category = item.category || state.category;
@@ -1014,17 +934,10 @@
       renderWikiList();
     }
 
-    document.getElementById("back-to-app").addEventListener("click", () => {
-      window.location.href = "./index.html";
-    });
-
+    document.getElementById("back-to-app").addEventListener("click", () => { window.location.href = "./index.html"; });
     document.querySelectorAll(".bottom-pill button").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const go = btn.dataset.go;
-        if (go === "wiki") return;
-        if (go === "home" || go === "characters" || go === "timeline") {
-          window.location.href = "./index.html";
-        }
+        if (btn.dataset.go !== "wiki") window.location.href = "./index.html";
       });
     });
 
