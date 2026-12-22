@@ -294,7 +294,6 @@
     const WORLD_OPTIONS = ["Waking World", "Buried World", "First Memory", "Other"];
     const READER_OPTIONS = ["Yes", "No", "Partial", "Revealed later"];
     const STATUS_OPTIONS = ["Active", "Historical", "Lost", "Destroyed", "Sealed", "Unknown"];
-    const CONNECTION_OPTIONS = ["Ally", "Rival", "Mentor", "Student", "Family", "Love interest", "Enemy", "Friend", "Other"];
 
     const COMMON_TAIL = [
       { name: "canon", label: "Canon status", type: "select", options: CANON_OPTIONS },
@@ -302,6 +301,14 @@
       { name: "established", label: "Established facts", type: "textarea" },
       { name: "unresolved", label: "Unresolved questions", type: "textarea" },
       { name: "continuity", label: "Continuity notes", type: "textarea" },
+    ];
+
+    const WORLD_GROUPS = [
+      { title: "Overview", keys: ["category","genre","setting","atmosphere","premise","theme","tagline","perspective"] },
+      { title: "Cosmology & Reality", keys: ["worldRelationship","principles","natureOfReality","memoryIdentity","structure"] },
+      { title: "Mystery & Conflict", keys: ["historicalMystery","presentConflict"] },
+      { title: "Summary & Description", keys: ["summary","details"] },
+      { title: "Canon & Continuity", keys: ["canon","status","established","unresolved","continuity"] },
     ];
 
     const SCHEMAS = {
@@ -667,7 +674,7 @@
       title.textContent = item.name || item.title || "(Untitled)";
       if (showView) {
         title.style.cursor = "pointer";
-        title.addEventListener("click", () => openCharacterView(item));
+        title.addEventListener("click", () => openRecordView(item));
       }
       head.appendChild(title);
 
@@ -691,7 +698,7 @@
         img.style.backgroundImage = `url("${item.image}")`;
         if (showView) {
           img.style.cursor = "pointer";
-          img.addEventListener("click", () => openCharacterView(item));
+          img.addEventListener("click", () => openRecordView(item));
         }
         card.appendChild(img);
       }
@@ -752,7 +759,7 @@
         const viewBtn = document.createElement("button");
         viewBtn.className = "btn";
         viewBtn.textContent = "View";
-        viewBtn.addEventListener("click", () => openCharacterView(item));
+        viewBtn.addEventListener("click", () => openRecordView(item));
         actions.appendChild(viewBtn);
       }
 
@@ -793,7 +800,8 @@
         return;
       }
 
-      items.forEach(item => grid.appendChild(makeCard(store, item, store === "characters")));
+      const showView = store === "characters" || store === "worlds";
+      items.forEach(item => grid.appendChild(makeCard(store, item, showView)));
     }
 
     async function renderTimeline(container) {
@@ -922,7 +930,7 @@
       return hay.includes(state.search);
     }
 
-    function openCharacterView(item) {
+    function openRecordView(item) {
       const overlay = document.createElement("div");
       overlay.className = "modal";
       overlay.style.zIndex = "150";
@@ -945,7 +953,7 @@
       editBtn.textContent = "Edit";
       editBtn.addEventListener("click", () => {
         overlay.remove();
-        openModal("characters", item);
+        openModal(currentStore || (item.category ? "worlds" : "characters"), item);
       });
       headerBtns.appendChild(editBtn);
 
@@ -969,7 +977,8 @@
         body.appendChild(img);
       }
 
-      const groups = [
+      const isWorld = !!item.genre || !!item.premise || item.category === "World Overview" || item.category === "Cosmology";
+      const groups = isWorld ? WORLD_GROUPS : [
         { title: "Demographics", keys: ["age","birthDate","birthPlace","gender","species","civilisation","country","occupation","position","language"] },
         { title: "Backstory & Motivation", keys: ["backstory","family","goal","trauma","obsession","motivation","conflict"] },
         { title: "Traits & Personality", keys: ["personality","mbti","traits","strengths","weaknesses","archetype","greatestFear","secrets","arc","fate","narrativeSignificance"] },
@@ -997,7 +1006,7 @@
         sec.appendChild(secTitle);
 
         for (const k of filled) {
-          const fieldDef = SCHEMAS.characters.find(f => f.name === k);
+          const fieldDef = (isWorld ? SCHEMAS.worlds : SCHEMAS.characters).find(f => f.name === k);
           const lblText = fieldDef ? fieldDef.label : k;
           const val = item[k];
 
@@ -1040,6 +1049,11 @@
       content.appendChild(body);
       overlay.appendChild(content);
       document.body.appendChild(overlay);
+    }
+
+    function openCharacterView(item) {
+      currentStore = "characters";
+      openRecordView(item);
     }
 
     async function renderManuscript(container) {
