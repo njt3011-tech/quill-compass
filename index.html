@@ -45,10 +45,10 @@
     .btn.primary { background:var(--ink); color:var(--paper); border-color:var(--ink); }
     .btn.danger { color:var(--danger); border-color:var(--danger); }
     .card-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:1rem; }
-    .card { background:var(--paper-2); border:1px solid var(--border); border-radius:var(--radius); padding:1rem 1.1rem; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:0.5rem; }
+    .card { background:var(--paper-2); border:1px solid var(--border); border-radius:var(--radius); padding:0.85rem 1rem; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:0.4rem; }
     .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; }
-    .card h3 { margin:0; font-size:1.08rem; }
-    .star-btn { background:transparent; border:none; cursor:pointer; color:var(--brass); opacity:0.35; padding:0.1rem; font-size:1.2rem; line-height:1; }
+    .card h3 { margin:0; font-size:1.05rem; }
+    .star-btn { background:transparent; border:none; cursor:pointer; color:var(--brass); opacity:0.35; padding:0.1rem; font-size:1.15rem; line-height:1; }
     .star-btn.active { opacity:1; }
     .tag-row { display:flex; flex-wrap:wrap; gap:0.35rem; }
     .tag { font-size:0.72rem; background:var(--paper-3); border:1px solid var(--border); border-radius:999px; padding:0.15rem 0.6rem; color:var(--ink-soft); }
@@ -744,14 +744,6 @@
         card.appendChild(row);
       }
 
-      const preview = item.summary || item.description || item.motivation || item.backstory || item.body || "";
-      if (preview) {
-        const p = document.createElement("div");
-        p.className = "md-body";
-        p.innerHTML = renderMarkdown(preview.slice(0, 160) + (preview.length > 160 ? "…" : ""));
-        card.appendChild(p);
-      }
-
       const actions = document.createElement("div");
       actions.className = "card-actions";
 
@@ -880,24 +872,13 @@
           item.appendChild(meta);
         }
 
-        if (ev.image) {
-          const img = document.createElement("div");
-          img.className = "card-image";
-          img.style.backgroundImage = `url("${ev.image}")`;
-          img.style.marginTop = "0.5rem";
-          item.appendChild(img);
-        }
-
-        if (ev.description) {
-          const body = document.createElement("div");
-          body.className = "md-body";
-          body.style.marginTop = "0.4rem";
-          body.innerHTML = renderMarkdown(ev.description);
-          item.appendChild(body);
-        }
-
         const actions = document.createElement("div");
         actions.className = "tl-actions";
+        const viewBtn = document.createElement("button");
+        viewBtn.className = "btn";
+        viewBtn.textContent = "View";
+        viewBtn.addEventListener("click", () => openRecordView(ev));
+        actions.appendChild(viewBtn);
         const editBtn = document.createElement("button");
         editBtn.className = "btn";
         editBtn.textContent = "Edit";
@@ -941,7 +922,7 @@
       const header = document.createElement("div");
       header.className = "modal-header";
       const h3 = document.createElement("h3");
-      h3.textContent = item.name || "(Untitled)";
+      h3.textContent = item.name || item.title || "(Untitled)";
       header.appendChild(h3);
 
       const headerBtns = document.createElement("div");
