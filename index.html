@@ -452,6 +452,7 @@
 
     async function renderGrid(store, container) {
       const items = await dbGetAll(store);
+      items.sort((a, b) => (a.name || a.title || "").localeCompare(b.name || b.title || ""));
       const grid = document.createElement("div");
       grid.className = "card-grid";
       container.appendChild(grid);
@@ -876,6 +877,7 @@
       container.appendChild(bar);
 
       const items = (await dbGetAll("wiki")).filter(it => (it.category || "history") === state.wikiCat);
+      items.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
       const grid = document.createElement("div");
       grid.className = "card-grid";
       container.appendChild(grid);
@@ -1294,6 +1296,7 @@
       let total = 0;
       for (const store of ["worlds","characters","events","arcs","notes","wiki"]) {
         const items = (await dbGetAll(store)).filter(i => i.favourite);
+        items.sort((a, b) => (a.name || a.title || "").localeCompare(b.name || b.title || ""));
         if (!items.length) continue;
         total += items.length;
         const h = document.createElement("h2");
@@ -1528,17 +1531,27 @@
     });
 
     document.getElementById("save-file-btn").addEventListener("click", async () => {
-      const stores = ["worlds","characters","events","arcs","notes","manuscript","wiki"];
-      const data = {};
-      for (const s of stores) data[s] = await dbGetAll(s);
-      const blob = new Blob([JSON.stringify({ app: "Quill & Compass", savedAt: new Date().toISOString(), ...data }, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "quill-compass-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      toast("Saved to Files");
+      try {
+        const stores = ["worlds","characters","events","arcs","notes","manuscript","wiki"];
+        const data = {};
+        for (const s of stores) data[s] = await dbGetAll(s);
+        const json = JSON.stringify({ app: "Quill & Compass", savedAt: new Date().toISOString(), ...data }, null, 2);
+        const blob = new Blob([json], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "quill-compass-backup.json";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        toast("Saved to Files");
+      } catch (err) {
+        alert("Save failed: " + err.message);
+      }
     });
 
     document.getElementById("load-file-btn").addEventListener("click", () => {
