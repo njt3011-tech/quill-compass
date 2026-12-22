@@ -9,157 +9,115 @@
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
   <style>
     :root {
-      --ink: #1f2a44;
-      --ink-soft: #5a6785;
-      --brass: #b08d57;
-      --brass-soft: #d6b784;
-      --paper: #f6f1e4;
-      --paper-2: #ffffff;
-      --paper-3: #efe8d6;
-      --border: #e2d6ba;
-      --danger: #b3453a;
-      --radius: 12px;
-      --radius-sm: 8px;
-      --shadow: 0 4px 18px rgba(31, 42, 68, 0.08);
-      --shadow-lift: 0 10px 30px rgba(31, 42, 68, 0.15);
-      --sidebar-bg: #1f2a44;
-      --sidebar-fg: #f6f1e4;
-      --sidebar-active: #b08d57;
-      --sidebar-hover: rgba(255, 255, 255, 0.08);
+      --ink: #1f2a44; --ink-soft: #5a6785; --brass: #b08d57; --brass-soft: #d6b784;
+      --paper: #f6f1e4; --paper-2: #ffffff; --paper-3: #efe8d6; --border: #e2d6ba;
+      --danger: #b3453a; --radius: 12px; --radius-sm: 8px;
+      --shadow: 0 4px 18px rgba(31,42,68,0.08); --shadow-lift: 0 10px 30px rgba(31,42,68,0.15);
+      --sidebar-bg: #1f2a44; --sidebar-fg: #f6f1e4; --sidebar-active: #b08d57;
+      --sidebar-hover: rgba(255,255,255,0.08);
     }
     [data-theme="dark"] {
-      --ink: #ece5d3;
-      --ink-soft: #b6ad97;
-      --brass: #d6b784;
-      --brass-soft: #8f744a;
-      --paper: #141a28;
-      --paper-2: #1b2233;
-      --paper-3: #232b3f;
-      --border: #2e3750;
-      --danger: #e07a6e;
-      --sidebar-bg: #0e131e;
-      --sidebar-fg: #ece5d3;
-      --sidebar-active: #d6b784;
-      --sidebar-hover: rgba(255, 255, 255, 0.06);
+      --ink: #ece5d3; --ink-soft: #b6ad97; --brass: #d6b784; --brass-soft: #8f744a;
+      --paper: #141a28; --paper-2: #1b2233; --paper-3: #232b3f; --border: #2e3750;
+      --danger: #e07a6e; --sidebar-bg: #0e131e; --sidebar-fg: #ece5d3;
+      --sidebar-active: #d6b784; --sidebar-hover: rgba(255,255,255,0.06);
     }
     * { box-sizing: border-box; }
-    html, body {
-      margin: 0; height: 100%;
-      font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
-      background: var(--paper); color: var(--ink);
-    }
-    .layout { display: flex; min-height: 100vh; }
-    .sidebar {
-      width: 240px; background: var(--sidebar-bg); color: var(--sidebar-fg);
-      display: flex; flex-direction: column; padding: 1.25rem 1rem; gap: 1.5rem;
-      position: sticky; top: 0; height: 100vh; flex-shrink: 0;
-    }
-    .brand { display: flex; align-items: center; gap: 0.7rem; }
-    .brand-mark { width: 38px; height: 38px; color: var(--sidebar-active); flex-shrink: 0; }
-    .brand-name { font-size: 1.05rem; font-weight: bold; letter-spacing: 0.4px; }
-    .brand-sub { font-size: 0.7rem; opacity: 0.7; letter-spacing: 0.4px; text-transform: uppercase; }
-    .nav { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
-    .nav-item {
-      display: flex; align-items: center; gap: 0.7rem;
-      padding: 0.65rem 0.8rem; border-radius: var(--radius-sm);
-      background: transparent; border: none; color: var(--sidebar-fg);
-      font-family: inherit; font-size: 0.95rem; cursor: pointer; text-align: left;
-    }
-    .nav-item.active { background: var(--sidebar-active); color: #1f2a44; font-weight: bold; }
-    .sidebar-footer {
-      display: flex; flex-direction: column; gap: 0.25rem;
-      border-top: 1px solid var(--sidebar-hover); padding-top: 1rem;
-    }
-    .ghost-btn {
-      display: flex; align-items: center; gap: 0.6rem;
-      padding: 0.5rem 0.7rem; background: transparent; border: none;
-      color: var(--sidebar-fg); opacity: 0.85; cursor: pointer;
-      font-family: inherit; font-size: 0.9rem; border-radius: var(--radius-sm); text-align: left;
-    }
-    .main { flex: 1; padding: 1.75rem 2rem 3rem; max-width: 1200px; margin: 0 auto; width: 100%; min-width: 0; }
-    .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
-    .page-header h1 { margin: 0; font-size: 1.8rem; }
-    .subtitle { margin: 0.25rem 0 0; color: var(--ink-soft); font-style: italic; }
-    .header-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-    .search-wrap input {
-      font-family: inherit; font-size: 0.95rem; padding: 0.55rem 0.8rem;
-      border: 1px solid var(--border); border-radius: var(--radius);
-      background: var(--paper-2); color: var(--ink); min-width: 180px;
-    }
-    .btn {
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      font-family: inherit; font-size: 0.95rem; padding: 0.55rem 1rem;
-      border-radius: var(--radius); border: 1px solid var(--border);
-      background: var(--paper-2); color: var(--ink); cursor: pointer;
-    }
-    .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-    .btn.danger { color: var(--danger); border-color: var(--danger); }
-    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
-    .card {
-      background: var(--paper-2); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 1rem 1.1rem;
-      box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 0.5rem;
-    }
-    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
-    .card h3 { margin: 0; font-size: 1.08rem; }
-    .tag-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-    .tag {
-      font-size: 0.72rem; background: var(--paper-3); border: 1px solid var(--border);
-      border-radius: 999px; padding: 0.15rem 0.6rem; color: var(--ink-soft);
-    }
-    .tag.cat { color: var(--brass); border-color: var(--brass-soft); background: transparent; }
-    .card-actions { display: flex; gap: 0.4rem; margin-top: 0.4rem; flex-wrap: wrap; }
-    .card-actions .btn { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
-    .modal { position: fixed; inset: 0; background: rgba(20, 26, 40, 0.55); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
-    .modal.hidden { display: none; }
-    .modal-content {
-      background: var(--paper-2); border-radius: var(--radius);
-      width: min(640px, 100%); max-height: 92vh; overflow-y: auto;
-      box-shadow: var(--shadow-lift); border: 1px solid var(--border);
-    }
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; background: var(--paper-2); z-index: 2;
-    }
-    .modal-header h3 { margin: 0; }
-    .icon-btn { background: transparent; border: none; cursor: pointer; color: var(--ink-soft); font-size: 1.2rem; }
-    #form-fields { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.9rem; }
-    .field { display: flex; flex-direction: column; gap: 0.3rem; }
-    .field label { font-size: 0.85rem; color: var(--ink-soft); }
-    .field input, .field textarea {
-      font-family: inherit; font-size: 0.95rem; padding: 0.55rem 0.7rem;
-      border: 1px solid var(--border); border-radius: var(--radius-sm);
-      background: var(--paper); color: var(--ink);
-    }
-    .field textarea { resize: vertical; min-height: 80px; }
-    .modal-actions {
-      display: flex; justify-content: flex-end; gap: 0.5rem;
-      padding: 1rem 1.25rem; border-top: 1px solid var(--border);
-      position: sticky; bottom: 0; background: var(--paper-2);
-    }
-    .empty {
-      grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;
-      color: var(--ink-soft); background: var(--paper-2);
-      border: 1px dashed var(--border); border-radius: var(--radius);
-    }
-    .toast {
-      position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
-      background: var(--ink); color: var(--paper);
-      padding: 0.7rem 1.2rem; border-radius: var(--radius);
-      box-shadow: var(--shadow-lift); font-size: 0.9rem; z-index: 200;
-      transition: opacity 0.3s ease;
-    }
-    .toast.hidden { opacity: 0; pointer-events: none; }
-    .md-body { line-height: 1.55; color: var(--ink); font-size: 0.92rem; }
-    .md-body p { margin: 0.4em 0; }
-    @media (max-width: 780px) {
-      .layout { flex-direction: column; }
-      .sidebar { width: 100%; height: auto; flex-direction: row; align-items: center; padding: 0.75rem 1rem; position: static; flex-wrap: wrap; gap: 0.75rem; }
-      .nav { flex-direction: row; flex: 1 1 100%; overflow-x: auto; }
-      .sidebar-footer { flex-direction: row; border-top: none; padding-top: 0; flex-wrap: wrap; }
-      .brand-sub { display: none; }
-      .main { padding: 1rem; }
+    html, body { margin:0; height:100%; font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; background: var(--paper); color: var(--ink); }
+    .layout { display:flex; min-height:100vh; }
+    .sidebar { width:240px; background:var(--sidebar-bg); color:var(--sidebar-fg); display:flex; flex-direction:column; padding:1.25rem 1rem; gap:1.5rem; position:sticky; top:0; height:100vh; flex-shrink:0; }
+    .brand { display:flex; align-items:center; gap:0.7rem; }
+    .brand-mark { width:38px; height:38px; color:var(--sidebar-active); flex-shrink:0; }
+    .brand-name { font-size:1.05rem; font-weight:bold; letter-spacing:0.4px; }
+    .brand-sub { font-size:0.7rem; opacity:0.7; letter-spacing:0.4px; text-transform:uppercase; }
+    .nav { display:flex; flex-direction:column; gap:0.25rem; flex:1; }
+    .nav-item { display:flex; align-items:center; gap:0.7rem; padding:0.65rem 0.8rem; border-radius:var(--radius-sm); background:transparent; border:none; color:var(--sidebar-fg); font-family:inherit; font-size:0.95rem; cursor:pointer; text-align:left; }
+    .nav-item.active { background:var(--sidebar-active); color:#1f2a44; font-weight:bold; }
+    .sidebar-footer { display:flex; flex-direction:column; gap:0.25rem; border-top:1px solid var(--sidebar-hover); padding-top:1rem; }
+    .ghost-btn { display:flex; align-items:center; gap:0.6rem; padding:0.5rem 0.7rem; background:transparent; border:none; color:var(--sidebar-fg); opacity:0.85; cursor:pointer; font-family:inherit; font-size:0.9rem; border-radius:var(--radius-sm); text-align:left; }
+    .main { flex:1; padding:1.75rem 2rem 3rem; max-width:1200px; margin:0 auto; width:100%; min-width:0; }
+    .page-header { display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; margin-bottom:1rem; flex-wrap:wrap; }
+    .page-header h1 { margin:0; font-size:1.8rem; }
+    .subtitle { margin:0.25rem 0 0; color:var(--ink-soft); font-style:italic; }
+    .header-actions { display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; }
+    .search-wrap input { font-family:inherit; font-size:0.95rem; padding:0.55rem 0.8rem; border:1px solid var(--border); border-radius:var(--radius); background:var(--paper-2); color:var(--ink); min-width:180px; }
+    .btn { display:inline-flex; align-items:center; gap:0.4rem; font-family:inherit; font-size:0.95rem; padding:0.55rem 1rem; border-radius:var(--radius); border:1px solid var(--border); background:var(--paper-2); color:var(--ink); cursor:pointer; }
+    .btn.primary { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+    .btn.danger { color:var(--danger); border-color:var(--danger); }
+    .card-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:1rem; }
+    .card { background:var(--paper-2); border:1px solid var(--border); border-radius:var(--radius); padding:1rem 1.1rem; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:0.5rem; }
+    .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; }
+    .card h3 { margin:0; font-size:1.08rem; }
+    .tag-row { display:flex; flex-wrap:wrap; gap:0.35rem; }
+    .tag { font-size:0.72rem; background:var(--paper-3); border:1px solid var(--border); border-radius:999px; padding:0.15rem 0.6rem; color:var(--ink-soft); }
+    .tag.cat { color:var(--brass); border-color:var(--brass-soft); background:transparent; }
+    .card-actions { display:flex; gap:0.4rem; margin-top:0.4rem; flex-wrap:wrap; }
+    .card-actions .btn { padding:0.35rem 0.7rem; font-size:0.85rem; }
+    .card-image { width:100%; aspect-ratio:4/5; max-height:420px; border-radius:var(--radius-sm); background-size:contain; background-repeat:no-repeat; background-position:center; background-color:var(--paper-3); border:1px solid var(--border); }
+    .modal { position:fixed; inset:0; background:rgba(20,26,40,0.55); display:flex; align-items:center; justify-content:center; z-index:100; padding:1rem; }
+    .modal.hidden { display:none; }
+    .modal-content { background:var(--paper-2); border-radius:var(--radius); width:min(680px,100%); max-height:92vh; overflow-y:auto; box-shadow:var(--shadow-lift); border:1px solid var(--border); }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; padding:1rem 1.25rem; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--paper-2); z-index:2; }
+    .modal-header h3 { margin:0; }
+    .icon-btn { background:transparent; border:none; cursor:pointer; color:var(--ink-soft); font-size:1.2rem; }
+    #form-fields { padding:1.25rem; display:flex; flex-direction:column; gap:0.9rem; }
+    .field { display:flex; flex-direction:column; gap:0.3rem; }
+    .field label { font-size:0.85rem; color:var(--ink-soft); }
+    .field input, .field textarea, .field select { font-family:inherit; font-size:0.95rem; padding:0.55rem 0.7rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--paper); color:var(--ink); }
+    .field textarea { resize:vertical; min-height:80px; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:0.5rem; padding:1rem 1.25rem; border-top:1px solid var(--border); position:sticky; bottom:0; background:var(--paper-2); }
+    .empty { grid-column:1/-1; text-align:center; padding:3rem 1rem; color:var(--ink-soft); background:var(--paper-2); border:1px dashed var(--border); border-radius:var(--radius); }
+    .toast { position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--paper); padding:0.7rem 1.2rem; border-radius:var(--radius); box-shadow:var(--shadow-lift); font-size:0.9rem; z-index:200; transition:opacity 0.3s ease; }
+    .toast.hidden { opacity:0; pointer-events:none; }
+    .md-body { line-height:1.55; color:var(--ink); font-size:0.92rem; }
+    .md-body p { margin:0.4em 0; }
+    .chip-select { display:flex; flex-wrap:wrap; gap:0.4rem; padding:0.5rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--paper); max-height:160px; overflow-y:auto; }
+    .chip { font-size:0.8rem; padding:0.25rem 0.6rem; border-radius:999px; border:1px solid var(--border); background:var(--paper-2); color:var(--ink); cursor:pointer; }
+    .chip.selected { background:var(--brass); border-color:var(--brass); color:#1f2a44; font-weight:bold; }
+    .image-picker { display:flex; flex-direction:column; gap:0.5rem; border:1px dashed var(--border); border-radius:var(--radius-sm); padding:0.6rem; background:var(--paper); }
+    .image-picker-preview { width:100%; aspect-ratio:4/5; max-height:420px; border-radius:var(--radius-sm); background-size:contain; background-repeat:no-repeat; background-position:center; background-color:var(--paper-3); border:1px solid var(--border); }
+    .image-picker-actions { display:flex; gap:0.5rem; }
+    .wiki-cat-bar { display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; position:relative; flex-wrap:wrap; }
+    .cat-picker-btn { display:inline-flex; align-items:center; gap:0.4rem; background:var(--brass); color:#1f2a44; border:none; border-radius:var(--radius-sm); padding:0.5rem 0.85rem; font-family:inherit; font-weight:bold; font-size:0.82rem; letter-spacing:0.5px; text-transform:uppercase; cursor:pointer; }
+    .cat-dropdown { position:absolute; top:calc(100% + 0.4rem); left:0; background:var(--paper-2); border:1px solid var(--border); border-radius:var(--radius); padding:0.4rem; box-shadow:var(--shadow-lift); z-index:60; min-width:240px; }
+    .cat-dropdown.hidden { display:none; }
+    .cat-option { width:100%; background:transparent; border:none; text-align:left; padding:0.6rem 0.75rem; border-radius:var(--radius-sm); font-family:inherit; font-size:0.9rem; color:var(--ink); cursor:pointer; }
+    .cat-option.selected { background:var(--paper-3); color:var(--brass); font-weight:bold; }
+    .entry-screen { position:fixed; inset:0; background:var(--paper); z-index:150; overflow-y:auto; display:flex; flex-direction:column; }
+    .entry-screen.hidden { display:none; }
+    .entry-topbar { position:sticky; top:0; z-index:5; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.75rem 1rem; background:var(--paper-2); border-bottom:1px solid var(--border); }
+    .entry-topbar .left { font-size:0.8rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.5px; }
+    .entry-topbar .right { display:flex; gap:0.5rem; }
+    .pill-btn { width:40px; height:40px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--paper-2); color:var(--ink); cursor:pointer; display:grid; place-items:center; font-size:1rem; }
+    .pill-btn.primary { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+    .entry-body { max-width:720px; width:100%; margin:0 auto; padding:1.25rem 1rem 5rem; display:flex; flex-direction:column; gap:1.1rem; }
+    .portrait-frame { width:190px; height:240px; margin:0 auto; padding:6px; border:1px solid var(--border); border-radius:var(--radius); background:var(--paper-2); box-shadow:var(--shadow); }
+    .portrait-inner { width:100%; height:100%; border-radius:var(--radius-sm); background-size:cover; background-position:center; background-color:var(--paper-3); }
+    .kicker { font-size:0.72rem; font-weight:bold; letter-spacing:1px; text-transform:uppercase; color:var(--brass); }
+    .title-input { width:100%; background:transparent; border:none; outline:none; color:var(--ink); font-family:inherit; font-size:2rem; font-weight:bold; padding:0.1rem 0 0.3rem; }
+    .title-view { font-size:2rem; font-weight:bold; margin:0; }
+    .inline-row { display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem; border-bottom:1px solid var(--border); padding:0.5rem 0; }
+    .inline-row .lbl { font-style:italic; color:var(--ink-soft); font-size:0.9rem; }
+    .inline-row input { flex:1; min-width:90px; background:transparent; border:none; outline:none; color:var(--ink); font-family:inherit; font-style:italic; font-size:0.9rem; }
+    .pill { background:var(--paper-3); border:1px solid var(--border); border-radius:6px; padding:0.25rem 0.55rem; font-size:0.8rem; }
+    .attr-row { border-bottom:1px solid var(--border); padding:0.75rem 0; display:flex; flex-direction:column; gap:0.35rem; }
+    .attr-top { display:flex; justify-content:space-between; align-items:center; gap:0.5rem; }
+    .attr-name { flex:1; background:transparent; border:none; outline:none; color:var(--ink); font-family:inherit; font-size:0.75rem; font-weight:bold; letter-spacing:0.8px; text-transform:uppercase; }
+    .attr-value { width:100%; background:transparent; border:none; outline:none; color:var(--ink); font-family:inherit; font-style:italic; font-size:1rem; line-height:1.45; resize:none; }
+    .attr-chips { display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center; }
+    .chip-sm { background:var(--paper-3); border:1px solid var(--border); border-radius:5px; padding:0.3rem 0.55rem; font-size:0.85rem; }
+    .chip-add { background:transparent; border:none; color:var(--ink-soft); font-family:inherit; font-style:italic; font-size:0.85rem; cursor:pointer; }
+    .actions-row { display:flex; gap:1.25rem; padding:0.75rem 0; border-top:1px solid var(--border); }
+    .link-btn { background:transparent; border:none; color:var(--brass); font-family:inherit; font-size:0.75rem; font-weight:bold; letter-spacing:0.8px; text-transform:uppercase; cursor:pointer; padding:0; }
+    .summary-input { width:100%; min-height:180px; background:var(--paper-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.75rem; color:var(--ink); font-family:inherit; font-size:1.05rem; line-height:1.65; resize:vertical; }
+    .summary-view { font-size:1.05rem; line-height:1.65; }
+    @media (max-width:780px) {
+      .layout { flex-direction:column; }
+      .sidebar { width:100%; height:auto; flex-direction:row; align-items:center; padding:0.75rem 1rem; position:static; flex-wrap:wrap; gap:0.75rem; }
+      .nav { flex-direction:row; flex:1 1 100%; overflow-x:auto; }
+      .sidebar-footer { flex-direction:row; border-top:none; padding-top:0; flex-wrap:wrap; }
+      .brand-sub { display:none; }
+      .main { padding:1rem; }
     }
   </style>
 </head>
@@ -185,7 +143,7 @@
         <button class="nav-item" data-view="events">Timeline</button>
         <button class="nav-item" data-view="arcs">Story Arcs</button>
         <button class="nav-item" data-view="notes">Notes</button>
-        <button class="nav-item" onclick="location.href='./wiki.html'">Wiki</button>
+        <button class="nav-item" data-view="wiki">Wiki</button>
         <button class="nav-item" data-view="favourites">Favourites</button>
       </nav>
       <div class="sidebar-footer">
@@ -224,6 +182,11 @@
         </div>
       </form>
     </div>
+  </div>
+
+  <div class="entry-screen hidden" id="entry-screen">
+    <div class="entry-topbar" id="entry-topbar"></div>
+    <div class="entry-body" id="entry-body"></div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
@@ -273,27 +236,66 @@
         tx.onerror = () => reject(tx.error);
       });
     }
+    async function dbClear(store) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, "readwrite");
+        tx.objectStore(store).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
 
     const SCHEMAS = {
       worlds: [
         { name: "name", label: "Name", type: "text", required: true },
         { name: "category", label: "Category", type: "text" },
-        { name: "tags", label: "Tags", type: "text" },
+        { name: "tags", label: "Tags (comma separated)", type: "text" },
         { name: "summary", label: "Summary", type: "textarea" },
         { name: "details", label: "Details", type: "textarea" },
+        { name: "image", label: "Image", type: "image" },
       ],
       characters: [
         { name: "name", label: "Name", type: "text", required: true },
         { name: "role", label: "Role", type: "text" },
+        { name: "image", label: "Portrait", type: "image" },
         { name: "age", label: "Age", type: "text" },
-        { name: "tags", label: "Tags", type: "text" },
-        { name: "motivation", label: "Motivation", type: "textarea" },
+        { name: "gender", label: "Gender", type: "text" },
+        { name: "birth", label: "Birth", type: "text" },
+        { name: "species", label: "Species", type: "text" },
+        { name: "country", label: "Country", type: "text" },
+        { name: "language", label: "Language", type: "textarea" },
         { name: "backstory", label: "Backstory", type: "textarea" },
+        { name: "goal", label: "Goal", type: "textarea" },
+        { name: "trauma", label: "Trauma", type: "textarea" },
+        { name: "obsession", label: "Obsession", type: "textarea" },
+        { name: "mbti", label: "MBTI", type: "text" },
+        { name: "traits", label: "Traits", type: "tags" },
+        { name: "strengths", label: "Strengths", type: "tags" },
+        { name: "weaknesses", label: "Weaknesses", type: "tags" },
+        { name: "archetype", label: "Archetype", type: "textarea" },
+        { name: "conflict", label: "Conflict", type: "textarea" },
+        { name: "motivation", label: "Motivation", type: "textarea" },
+        { name: "height", label: "Height", type: "text" },
+        { name: "weight", label: "Weight", type: "text" },
+        { name: "build", label: "Build", type: "text" },
+        { name: "eyeColor", label: "Eye Colour", type: "textarea" },
+        { name: "hairColor", label: "Hair Colour", type: "textarea" },
+        { name: "clothing", label: "Clothing", type: "textarea" },
+        { name: "expression", label: "Expression", type: "textarea" },
+        { name: "posture", label: "Posture", type: "textarea" },
+        { name: "tics", label: "Tics", type: "textarea" },
+        { name: "voice", label: "Voice", type: "textarea" },
+        { name: "scent", label: "Scent", type: "textarea" },
+        { name: "aesthetic", label: "Aesthetic", type: "textarea" },
+        { name: "tags", label: "Tags (comma separated)", type: "text" },
       ],
       events: [
         { name: "title", label: "Title", type: "text", required: true },
         { name: "date", label: "Date", type: "text" },
+        { name: "sortKey", label: "Sort key", type: "text" },
         { name: "description", label: "Description", type: "textarea" },
+        { name: "image", label: "Image", type: "image" },
       ],
       arcs: [
         { name: "title", label: "Title", type: "text", required: true },
@@ -302,17 +304,29 @@
       ],
       notes: [
         { name: "title", label: "Title", type: "text", required: true },
-        { name: "tags", label: "Tags", type: "text" },
+        { name: "tags", label: "Tags (comma separated)", type: "text" },
         { name: "body", label: "Body", type: "textarea" },
       ],
     };
 
-    const state = { view: "worlds", search: "" };
+    const WIKI_CATS = [
+      { id: "history", label: "HISTORY", refinements: ["Era", "Event", "War", "Treaty"] },
+      { id: "factions", label: "FACTIONS", refinements: ["Guild", "Order", "Cult", "Kingdom", "Advanced Ancient Civilisation", "House"] },
+      { id: "lore", label: "LORE", refinements: ["Magic System", "Legend", "Prophecy", "Religion", "Myth"] },
+      { id: "culture", label: "CULTURE", refinements: ["Custom", "Festival", "Language", "Law", "Tradition"] },
+      { id: "items", label: "ITEMS", refinements: ["Weapon", "Artefact", "Relic", "Book", "Tool"] },
+      { id: "ecology", label: "ECOLOGY", refinements: ["Creature", "Flora", "Biome", "Climate", "Disease"] },
+      { id: "locations", label: "LOCATIONS", refinements: ["Continent", "Region", "City", "Citadel", "Ruin", "Realm"] },
+      { id: "families", label: "FAMILIES", refinements: ["Dynasty", "Clan", "Bloodline", "Noble House"] },
+    ];
+
+    const state = { view: "worlds", search: "", wikiCat: "history", wikiEditing: null, wikiReading: false };
     let editingId = null;
     let currentStore = null;
 
     function uid() { return crypto.randomUUID ? crypto.randomUUID() : "id-" + Math.random().toString(36).slice(2); }
-    function parseTags(s) { return (s || "").split(",").map(t => t.trim()).filter(Boolean); }
+    function parseTags(s) { return Array.isArray(s) ? s : (s || "").split(",").map(t => t.trim()).filter(Boolean); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
     function renderMarkdown(text) {
       if (!text) return "";
       const raw = window.marked ? window.marked.parse(text, { breaks: true, gfm: true }) : text;
@@ -387,6 +401,11 @@
         subEl.textContent = "Scratchpad, fragments, and ideas.";
         addLabel.textContent = "New Note";
         await renderGrid("notes", area);
+      } else if (state.view === "wiki") {
+        titleEl.textContent = "Wiki";
+        subEl.textContent = "Lore, factions, history, locations and everything else.";
+        addLabel.textContent = "New Note";
+        await renderWiki(area);
       } else if (state.view === "favourites") {
         titleEl.textContent = "Favourites";
         subEl.textContent = "Your pinned entries.";
@@ -412,9 +431,68 @@
       items.forEach(item => {
         const card = document.createElement("div");
         card.className = "card";
+
+        const head = document.createElement("div");
+        head.className = "card-head";
         const title = document.createElement("h3");
         title.textContent = item.name || item.title || "(Untitled)";
-        card.appendChild(title);
+        if (store === "characters") {
+          title.style.cursor = "pointer";
+          title.addEventListener("click", () => openCharacterView(item));
+        }
+        head.appendChild(title);
+        card.appendChild(head);
+
+        if (item.image) {
+          const img = document.createElement("div");
+          img.className = "card-image";
+          img.style.backgroundImage = `url("${item.image}")`;
+          if (store === "characters") {
+            img.style.cursor = "pointer";
+            img.addEventListener("click", () => openCharacterView(item));
+          }
+          card.appendChild(img);
+        }
+
+        if (item.category) {
+          const row = document.createElement("div");
+          row.className = "tag-row";
+          const t = document.createElement("span");
+          t.className = "tag cat";
+          t.textContent = item.category;
+          row.appendChild(t);
+          card.appendChild(row);
+        }
+        if (store === "characters" && item.role) {
+          const row = document.createElement("div");
+          row.className = "tag-row";
+          const t = document.createElement("span");
+          t.className = "tag cat";
+          t.textContent = item.role;
+          row.appendChild(t);
+          card.appendChild(row);
+        }
+
+        const tagList = parseTags(item.tags);
+        if (tagList.length) {
+          const row = document.createElement("div");
+          row.className = "tag-row";
+          for (const tg of tagList) {
+            const s = document.createElement("span");
+            s.className = "tag";
+            s.textContent = tg;
+            row.appendChild(s);
+          }
+          card.appendChild(row);
+        }
+
+        const preview = item.summary || item.motivation || item.backstory || item.description || item.body || "";
+        if (preview) {
+          const p = document.createElement("div");
+          p.className = "md-body";
+          p.innerHTML = renderMarkdown(preview.slice(0, 160) + (preview.length > 160 ? "…" : ""));
+          card.appendChild(p);
+        }
 
         const actions = document.createElement("div");
         actions.className = "card-actions";
@@ -437,9 +515,10 @@
         delBtn.className = "btn danger";
         delBtn.textContent = "Delete";
         delBtn.addEventListener("click", async () => {
-          if (confirm("Delete this entry?")) {
+          if (confirm(`Delete "${item.name || item.title || "this entry"}"?`)) {
             await dbDelete(store, item.id);
             renderView();
+            toast("Deleted");
           }
         });
         actions.appendChild(delBtn);
@@ -488,36 +567,533 @@
       const body = document.createElement("div");
       body.style.padding = "1.25rem";
 
-      const fields = [
-        ["name","Name"], ["role","Role"], ["age","Age"],
-        ["tags","Tags"], ["motivation","Motivation"], ["backstory","Backstory"],
+      if (item.image) {
+        const img = document.createElement("div");
+        img.className = "card-image";
+        img.style.backgroundImage = `url("${item.image}")`;
+        img.style.marginBottom = "1rem";
+        body.appendChild(img);
+      }
+
+      const groups = [
+        { title: "Demographics", keys: ["age", "gender", "birth", "species", "country", "language"] },
+        { title: "Backstory & Motivation", keys: ["backstory", "goal", "trauma", "obsession", "motivation", "conflict"] },
+        { title: "Traits & Personality", keys: ["mbti", "traits", "strengths", "weaknesses", "archetype"] },
+        { title: "Physical Appearance", keys: ["height", "weight", "build", "eyeColor", "hairColor", "clothing", "expression", "posture", "tics", "voice", "scent", "aesthetic"] },
       ];
 
-      for (const [key, label] of fields) {
-        const val = item[key];
-        if (!val) continue;
-        const wrap = document.createElement("div");
-        wrap.style.marginBottom = "0.8rem";
-        const lbl = document.createElement("div");
-        lbl.textContent = label;
-        lbl.style.fontSize = "0.72rem";
-        lbl.style.textTransform = "uppercase";
-        lbl.style.color = "var(--ink-soft)";
-        wrap.appendChild(lbl);
-        const valEl = document.createElement("div");
-        if (key === "backstory" || key === "motivation") {
-          valEl.className = "md-body";
-          valEl.innerHTML = renderMarkdown(String(val));
-        } else {
-          valEl.textContent = String(val);
+      for (const grp of groups) {
+        const filled = grp.keys.filter(k => {
+          const v = item[k];
+          return Array.isArray(v) ? v.length > 0 : (v && String(v).trim() !== "");
+        });
+        if (!filled.length) continue;
+
+        const sec = document.createElement("div");
+        sec.style.marginBottom = "1.25rem";
+        const secTitle = document.createElement("div");
+        secTitle.textContent = grp.title;
+        secTitle.style.fontSize = "0.72rem";
+        secTitle.style.fontWeight = "bold";
+        secTitle.style.letterSpacing = "1px";
+        secTitle.style.textTransform = "uppercase";
+        secTitle.style.color = "var(--brass)";
+        secTitle.style.marginBottom = "0.5rem";
+        sec.appendChild(secTitle);
+
+        for (const k of filled) {
+          const fieldDef = SCHEMAS.characters.find(f => f.name === k);
+          const lblText = fieldDef ? fieldDef.label : k;
+          const val = item[k];
+
+          const wrap = document.createElement("div");
+          wrap.style.marginBottom = "0.75rem";
+
+          const lbl = document.createElement("div");
+          lbl.textContent = lblText;
+          lbl.style.fontSize = "0.72rem";
+          lbl.style.textTransform = "uppercase";
+          lbl.style.color = "var(--ink-soft)";
+          lbl.style.marginBottom = "0.2rem";
+          wrap.appendChild(lbl);
+
+          if (Array.isArray(val)) {
+            const chips = document.createElement("div");
+            chips.className = "tag-row";
+            for (const t of val) {
+              const chip = document.createElement("span");
+              chip.className = "tag";
+              chip.textContent = t;
+              chips.appendChild(chip);
+            }
+            wrap.appendChild(chips);
+          } else if (fieldDef?.type === "textarea") {
+            const div = document.createElement("div");
+            div.className = "md-body";
+            div.innerHTML = renderMarkdown(String(val));
+            wrap.appendChild(div);
+          } else {
+            const div = document.createElement("div");
+            div.textContent = String(val);
+            wrap.appendChild(div);
+          }
+          sec.appendChild(wrap);
         }
-        wrap.appendChild(valEl);
-        body.appendChild(wrap);
+        body.appendChild(sec);
       }
 
       content.appendChild(body);
       overlay.appendChild(content);
       document.body.appendChild(overlay);
+    }
+
+    async function renderWiki(container) {
+      const bar = document.createElement("div");
+      bar.className = "wiki-cat-bar";
+      const catBtn = document.createElement("button");
+      catBtn.className = "cat-picker-btn";
+      const currentCat = WIKI_CATS.find(c => c.id === state.wikiCat) || WIKI_CATS[0];
+      catBtn.textContent = currentCat.label + " ▾";
+      bar.appendChild(catBtn);
+
+      const dd = document.createElement("div");
+      dd.className = "cat-dropdown hidden";
+      for (const c of WIKI_CATS) {
+        const opt = document.createElement("button");
+        opt.className = "cat-option" + (c.id === state.wikiCat ? " selected" : "");
+        opt.textContent = c.label;
+        opt.addEventListener("click", () => {
+          state.wikiCat = c.id;
+          dd.classList.add("hidden");
+          renderView();
+        });
+        dd.appendChild(opt);
+      }
+      catBtn.addEventListener("click", () => dd.classList.toggle("hidden"));
+      bar.appendChild(dd);
+      container.appendChild(bar);
+
+      const items = (await dbGetAll("wiki")).filter(it => (it.category || "history") === state.wikiCat);
+      const grid = document.createElement("div");
+      grid.className = "card-grid";
+      container.appendChild(grid);
+
+      const newCard = document.createElement("button");
+      newCard.className = "card";
+      newCard.style.alignItems = "center";
+      newCard.style.justifyContent = "center";
+      newCard.style.minHeight = "110px";
+      newCard.style.borderStyle = "dashed";
+      newCard.textContent = "+ New Wiki Note";
+      newCard.addEventListener("click", () => openWikiEditor(null));
+      grid.appendChild(newCard);
+
+      for (const it of items) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.style.cursor = "pointer";
+        card.addEventListener("click", () => openWikiEditor(it));
+
+        if (it.image) {
+          const img = document.createElement("div");
+          img.className = "card-image";
+          img.style.backgroundImage = `url("${it.image}")`;
+          card.appendChild(img);
+        }
+
+        const title = document.createElement("h3");
+        title.textContent = it.title || "(Untitled)";
+        card.appendChild(title);
+
+        const row = document.createElement("div");
+        row.className = "tag-row";
+        const catTag = document.createElement("span");
+        catTag.className = "tag cat";
+        catTag.textContent = (WIKI_CATS.find(c => c.id === it.category) || WIKI_CATS[0]).label;
+        row.appendChild(catTag);
+        if (it.refinement) {
+          const s = document.createElement("span");
+          s.className = "tag";
+          s.textContent = it.refinement;
+          row.appendChild(s);
+        }
+        card.appendChild(row);
+
+        grid.appendChild(card);
+      }
+    }
+
+    function blankWiki() {
+      return {
+        id: uid(),
+        category: state.wikiCat,
+        title: "",
+        refinement: "",
+        group: "NO GROUP",
+        tags: [],
+        aliases: [],
+        attributes: [],
+        summary: "",
+        image: "",
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
+    }
+
+    function openWikiEditor(item) {
+      state.wikiEditing = item ? JSON.parse(JSON.stringify(item)) : blankWiki();
+      state.wikiReading = false;
+      document.getElementById("entry-screen").classList.remove("hidden");
+      renderWikiEntry();
+    }
+
+    function renderWikiEntry() {
+      const item = state.wikiEditing;
+      const top = document.getElementById("entry-topbar");
+      const body = document.getElementById("entry-body");
+      const reading = state.wikiReading;
+
+      top.innerHTML = "";
+      const left = document.createElement("div");
+      left.className = "left";
+      left.textContent = reading ? "VIEW" : "EDIT";
+      top.appendChild(left);
+
+      const right = document.createElement("div");
+      right.className = "right";
+
+      const saveBtn = document.createElement("button");
+      saveBtn.className = "pill-btn" + (reading ? "" : " primary");
+      saveBtn.textContent = reading ? "✎" : "💾";
+      saveBtn.addEventListener("click", () => {
+        if (reading) { state.wikiReading = false; renderWikiEntry(); }
+        else saveWikiEntry();
+      });
+      right.appendChild(saveBtn);
+
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "pill-btn";
+      closeBtn.textContent = "✕";
+      closeBtn.addEventListener("click", () => {
+        document.getElementById("entry-screen").classList.add("hidden");
+        state.wikiEditing = null;
+        renderView();
+      });
+      right.appendChild(closeBtn);
+      top.appendChild(right);
+
+      body.innerHTML = "";
+
+      // Portrait
+      const port = document.createElement("div");
+      port.className = "portrait-frame";
+      const inner = document.createElement("div");
+      inner.className = "portrait-inner";
+      if (item.image) inner.style.backgroundImage = `url("${item.image}")`;
+      port.appendChild(inner);
+      if (!reading) {
+        port.style.cursor = "pointer";
+        const file = document.createElement("input");
+        file.type = "file";
+        file.accept = "image/*";
+        file.hidden = true;
+        file.addEventListener("change", () => {
+          const f = file.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            item.image = r.result;
+            inner.style.backgroundImage = `url("${item.image}")`;
+          };
+          r.readAsDataURL(f);
+        });
+        port.addEventListener("click", () => file.click());
+        port.appendChild(file);
+      }
+      body.appendChild(port);
+
+      // Identification
+      const k1 = document.createElement("div");
+      k1.className = "kicker";
+      k1.textContent = "IDENTIFICATION";
+      body.appendChild(k1);
+
+      if (reading) {
+        const h = document.createElement("h2");
+        h.className = "title-view";
+        h.textContent = item.title || "Untitled";
+        body.appendChild(h);
+      } else {
+        const inp = document.createElement("input");
+        inp.className = "title-input";
+        inp.value = item.title || "";
+        inp.placeholder = "Title…";
+        inp.addEventListener("input", () => { item.title = inp.value; });
+        body.appendChild(inp);
+      }
+
+      // Category
+      const fCat = document.createElement("div");
+      fCat.className = "field";
+      const lCat = document.createElement("label");
+      lCat.textContent = "CATEGORY";
+      fCat.appendChild(lCat);
+      if (reading) {
+        const v = document.createElement("div");
+        v.textContent = (WIKI_CATS.find(c => c.id === item.category) || WIKI_CATS[0]).label;
+        v.style.color = "var(--brass)";
+        v.style.fontWeight = "bold";
+        fCat.appendChild(v);
+      } else {
+        const sel = document.createElement("select");
+        for (const c of WIKI_CATS) {
+          const o = document.createElement("option");
+          o.value = c.id;
+          o.textContent = c.label;
+          if (c.id === item.category) o.selected = true;
+          sel.appendChild(o);
+        }
+        sel.addEventListener("change", () => {
+          item.category = sel.value;
+          renderWikiEntry();
+        });
+        fCat.appendChild(sel);
+      }
+      body.appendChild(fCat);
+
+      // Refinement
+      const fRef = document.createElement("div");
+      fRef.className = "field";
+      const lRef = document.createElement("label");
+      lRef.textContent = "REFINEMENT";
+      fRef.appendChild(lRef);
+      const catDef = WIKI_CATS.find(c => c.id === item.category) || WIKI_CATS[0];
+      if (reading) {
+        const v = document.createElement("div");
+        v.textContent = item.refinement || "—";
+        v.style.textTransform = "uppercase";
+        v.style.fontWeight = "bold";
+        fRef.appendChild(v);
+      } else {
+        const sel = document.createElement("select");
+        const b = document.createElement("option");
+        b.value = ""; b.textContent = "SELECT TYPE";
+        sel.appendChild(b);
+        for (const r of catDef.refinements) {
+          const o = document.createElement("option");
+          o.value = r; o.textContent = r.toUpperCase();
+          if (r === item.refinement) o.selected = true;
+          sel.appendChild(o);
+        }
+        sel.addEventListener("change", () => { item.refinement = sel.value; });
+        fRef.appendChild(sel);
+      }
+      body.appendChild(fRef);
+
+      // Group
+      const fGrp = document.createElement("div");
+      fGrp.className = "field";
+      const lGrp = document.createElement("label");
+      lGrp.textContent = "GROUP";
+      fGrp.appendChild(lGrp);
+      if (reading) {
+        const v = document.createElement("div");
+        v.textContent = item.group || "NO GROUP";
+        fGrp.appendChild(v);
+      } else {
+        const inp = document.createElement("input");
+        inp.value = item.group || "NO GROUP";
+        inp.addEventListener("input", () => { item.group = inp.value; });
+        fGrp.appendChild(inp);
+      }
+      body.appendChild(fGrp);
+
+      // Tags / Aliases
+      body.appendChild(inlineList("Tags:", item.tags || [], (n) => { item.tags = n; }, reading));
+      body.appendChild(inlineList("Aliases:", item.aliases || [], (n) => { item.aliases = n; }, reading));
+
+      // Attributes
+      const k2 = document.createElement("div");
+      k2.className = "kicker";
+      k2.textContent = "ATTRIBUTES";
+      body.appendChild(k2);
+
+      (item.attributes || []).forEach((attr, idx) => {
+        body.appendChild(attrRow(item, attr, idx, reading));
+      });
+
+      if (!reading) {
+        const bar = document.createElement("div");
+        bar.className = "actions-row";
+        const addAttr = document.createElement("button");
+        addAttr.className = "link-btn";
+        addAttr.textContent = "+ ADD ATTRIBUTE";
+        addAttr.addEventListener("click", () => {
+          const name = prompt("Attribute name (e.g. LEADER / FOUNDER):");
+          if (!name) return;
+          item.attributes.push({ id: uid(), name: name.trim().toUpperCase(), type: "text", value: "", items: [] });
+          renderWikiEntry();
+        });
+        const addTagAttr = document.createElement("button");
+        addTagAttr.className = "link-btn";
+        addTagAttr.textContent = "+ TAG";
+        addTagAttr.addEventListener("click", () => {
+          const name = prompt("Tag attribute name (e.g. RESOURCES / POWER):");
+          if (!name) return;
+          item.attributes.push({ id: uid(), name: name.trim().toUpperCase(), type: "tags", value: "", items: [] });
+          renderWikiEntry();
+        });
+        bar.appendChild(addAttr);
+        bar.appendChild(addTagAttr);
+        body.appendChild(bar);
+      }
+
+      // Summary
+      const k3 = document.createElement("div");
+      k3.className = "kicker";
+      k3.textContent = "SUMMARY";
+      body.appendChild(k3);
+
+      if (reading) {
+        const div = document.createElement("div");
+        div.className = "summary-view";
+        div.innerHTML = renderMarkdown(item.summary || "");
+        body.appendChild(div);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.className = "summary-input";
+        ta.value = item.summary || "";
+        ta.placeholder = "Write summary…";
+        ta.addEventListener("input", () => { item.summary = ta.value; });
+        body.appendChild(ta);
+      }
+    }
+
+    function inlineList(label, values, onChange, reading) {
+      const row = document.createElement("div");
+      row.className = "inline-row";
+      const l = document.createElement("span");
+      l.className = "lbl";
+      l.textContent = label;
+      row.appendChild(l);
+
+      values.forEach((v, i) => {
+        const p = document.createElement("span");
+        p.className = "pill";
+        p.textContent = v;
+        if (!reading) {
+          p.addEventListener("click", () => {
+            const n = values.slice();
+            n.splice(i, 1);
+            onChange(n);
+            renderWikiEntry();
+          });
+        }
+        row.appendChild(p);
+      });
+
+      if (!reading) {
+        const inp = document.createElement("input");
+        inp.placeholder = "+ Add…";
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && inp.value.trim()) {
+            e.preventDefault();
+            onChange(values.concat(inp.value.trim()));
+            renderWikiEntry();
+          }
+        });
+        row.appendChild(inp);
+      }
+      return row;
+    }
+
+    function attrRow(item, attr, idx, reading) {
+      const row = document.createElement("div");
+      row.className = "attr-row";
+
+      const top = document.createElement("div");
+      top.className = "attr-top";
+      const nm = document.createElement("input");
+      nm.className = "attr-name";
+      nm.value = attr.name || "";
+      if (!reading) nm.addEventListener("input", () => { attr.name = nm.value; });
+      else nm.readOnly = true;
+      top.appendChild(nm);
+      if (!reading) {
+        const rm = document.createElement("button");
+        rm.className = "link-btn";
+        rm.textContent = "✕";
+        rm.addEventListener("click", () => {
+          item.attributes.splice(idx, 1);
+          renderWikiEntry();
+        });
+        top.appendChild(rm);
+      }
+      row.appendChild(top);
+
+      if (attr.type === "tags") {
+        const wrap = document.createElement("div");
+        wrap.className = "attr-chips";
+        (attr.items || []).forEach((t, i) => {
+          const c = document.createElement("span");
+          c.className = "chip-sm";
+          c.textContent = t;
+          if (!reading) {
+            c.addEventListener("click", () => {
+              attr.items.splice(i, 1);
+              renderWikiEntry();
+            });
+          }
+          wrap.appendChild(c);
+        });
+        if (!reading) {
+          const add = document.createElement("button");
+          add.className = "chip-add";
+          add.textContent = "+ Add Tag…";
+          add.addEventListener("click", () => {
+            const v = prompt("Add tag:");
+            if (v && v.trim()) {
+              attr.items = attr.items || [];
+              attr.items.push(v.trim());
+              renderWikiEntry();
+            }
+          });
+          wrap.appendChild(add);
+        }
+        row.appendChild(wrap);
+      } else {
+        if (reading) {
+          const v = document.createElement("div");
+          v.style.fontStyle = "italic";
+          v.style.whiteSpace = "pre-wrap";
+          v.textContent = attr.value || "";
+          row.appendChild(v);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.className = "attr-value";
+          ta.rows = 1;
+          ta.value = attr.value || "";
+          ta.addEventListener("input", () => {
+            attr.value = ta.value;
+            ta.style.height = "auto";
+            ta.style.height = ta.scrollHeight + "px";
+          });
+          row.appendChild(ta);
+        }
+      }
+      return row;
+    }
+
+    async function saveWikiEntry() {
+      const item = state.wikiEditing;
+      if (!item.title || !item.title.trim()) { alert("Enter a title."); return; }
+      item.updatedAt = Date.now();
+      await dbPut("wiki", item);
+      state.wikiCat = item.category;
+      state.wikiReading = true;
+      renderWikiEntry();
+      renderView();
+      toast("Saved");
     }
 
     async function renderFavourites(container) {
@@ -530,13 +1106,118 @@
       const fieldsEl = document.getElementById("form-fields");
       fieldsEl.innerHTML = "";
       for (const field of SCHEMAS[store]) {
+        if (field.type === "image") {
+          const wrapper = document.createElement("div");
+          wrapper.className = "field";
+          const label = document.createElement("label");
+          label.textContent = field.label;
+          wrapper.appendChild(label);
+
+          const picker = document.createElement("div");
+          picker.className = "image-picker";
+          picker.dataset.imageField = field.name;
+
+          const preview = document.createElement("div");
+          preview.className = "image-picker-preview";
+          picker.appendChild(preview);
+
+          const actions = document.createElement("div");
+          actions.className = "image-picker-actions";
+          const fileInput = document.createElement("input");
+          fileInput.type = "file";
+          fileInput.accept = "image/*";
+          fileInput.hidden = true;
+          const chooseBtn = document.createElement("button");
+          chooseBtn.type = "button";
+          chooseBtn.className = "btn";
+          chooseBtn.textContent = "Choose image…";
+          chooseBtn.addEventListener("click", () => fileInput.click());
+          const clearBtn = document.createElement("button");
+          clearBtn.type = "button";
+          clearBtn.className = "btn";
+          clearBtn.textContent = "Remove";
+          clearBtn.addEventListener("click", () => {
+            preview.style.backgroundImage = "";
+            picker.dataset.imageValue = "";
+          });
+          actions.appendChild(chooseBtn);
+          actions.appendChild(clearBtn);
+          actions.appendChild(fileInput);
+          picker.appendChild(actions);
+          wrapper.appendChild(picker);
+
+          fileInput.addEventListener("change", () => {
+            const f = fileInput.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              preview.style.backgroundImage = `url("${reader.result}")`;
+              picker.dataset.imageValue = reader.result;
+            };
+            reader.readAsDataURL(f);
+          });
+
+          wrapper._setImageValue = (dataUrl) => {
+            picker.dataset.imageValue = dataUrl || "";
+            preview.style.backgroundImage = dataUrl ? `url("${dataUrl}")` : "";
+          };
+          fieldsEl.appendChild(wrapper);
+          continue;
+        }
+
+        if (field.type === "tags") {
+          const wrapper = document.createElement("div");
+          wrapper.className = "field";
+          const label = document.createElement("label");
+          label.textContent = field.label;
+          wrapper.appendChild(label);
+          const chipBox = document.createElement("div");
+          chipBox.className = "chip-select";
+          chipBox.dataset.tagsField = field.name;
+          const inputRow = document.createElement("div");
+          inputRow.style.display = "flex";
+          inputRow.style.gap = "0.4rem";
+          inputRow.style.marginTop = "0.4rem";
+          const input = document.createElement("input");
+          input.type = "text";
+          input.placeholder = "+ Add tag…";
+          input.style.flex = "1";
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "btn";
+          addBtn.textContent = "Add";
+          const addTag = () => {
+            const val = input.value.trim();
+            if (!val) return;
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "chip selected";
+            chip.textContent = val;
+            chip.addEventListener("click", () => chip.remove());
+            chipBox.appendChild(chip);
+            input.value = "";
+          };
+          addBtn.addEventListener("click", addTag);
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); addTag(); }
+          });
+          inputRow.appendChild(input);
+          inputRow.appendChild(addBtn);
+          wrapper.appendChild(chipBox);
+          wrapper.appendChild(inputRow);
+          fieldsEl.appendChild(wrapper);
+          continue;
+        }
+
         const wrapper = document.createElement("div");
         wrapper.className = "field";
         const label = document.createElement("label");
         label.textContent = field.label;
         wrapper.appendChild(label);
         const input = field.type === "textarea" ? document.createElement("textarea") : document.createElement("input");
+        if (field.type === "text") input.type = "text";
         input.id = `field-${field.name}`;
+        if (field.required) input.required = true;
         wrapper.appendChild(input);
         fieldsEl.appendChild(wrapper);
       }
@@ -545,11 +1226,35 @@
     async function openModal(store, item = null) {
       currentStore = store;
       editingId = item ? item.id : null;
+      const noun = store === "worlds" ? "World Entry" : store === "characters" ? "Character" : store === "events" ? "Event" : store === "arcs" ? "Story Arc" : "Note";
+      document.getElementById("modal-title").textContent = (item ? "Edit " : "New ") + noun;
       await buildFormFields(store);
+
       if (item) {
         for (const field of SCHEMAS[store]) {
+          if (field.type === "image") {
+            const picker = document.querySelector(`[data-image-field="${field.name}"]`);
+            const wrapper = picker?.closest(".field");
+            if (wrapper && wrapper._setImageValue) wrapper._setImageValue(item[field.name] || "");
+            continue;
+          }
+          if (field.type === "tags") {
+            const box = document.querySelector(`[data-tags-field="${field.name}"]`);
+            if (!box) continue;
+            box.innerHTML = "";
+            const list = Array.isArray(item[field.name]) ? item[field.name] : parseTags(item[field.name]);
+            for (const t of list) {
+              const chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = "chip selected";
+              chip.textContent = t;
+              chip.addEventListener("click", () => chip.remove());
+              box.appendChild(chip);
+            }
+            continue;
+          }
           const el = document.getElementById(`field-${field.name}`);
-          if (el) el.value = item[field.name] || "";
+          if (el) el.value = field.name === "tags" ? parseTags(item.tags).join(", ") : (item[field.name] || "");
         }
       }
       document.getElementById("modal").classList.remove("hidden");
@@ -564,11 +1269,25 @@
 
     document.getElementById("modal-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const data = { id: editingId || uid() };
+      const data = { id: editingId || uid(), createdAt: Date.now(), updatedAt: Date.now() };
+      const existing = editingId ? (await dbGetAll(currentStore)).find(i => i.id === editingId) : null;
+      if (existing?.favourite) data.favourite = true;
+
       for (const field of SCHEMAS[currentStore]) {
+        if (field.type === "image") {
+          const picker = document.querySelector(`[data-image-field="${field.name}"]`);
+          data[field.name] = picker?.dataset.imageValue || "";
+          continue;
+        }
+        if (field.type === "tags") {
+          const box = document.querySelector(`[data-tags-field="${field.name}"]`);
+          data[field.name] = box ? [...box.querySelectorAll(".chip")].map(c => c.textContent) : [];
+          continue;
+        }
         const el = document.getElementById(`field-${field.name}`);
-        if (el) data[field.name] = el.value.trim();
+        if (el) data[field.name] = field.name === "tags" ? parseTags(el.value) : el.value.trim();
       }
+
       await dbPut(currentStore, data);
       closeModal();
       renderView();
@@ -576,21 +1295,26 @@
     });
 
     document.getElementById("add-btn").addEventListener("click", () => {
-      if (SCHEMAS[state.view]) openModal(state.view);
+      if (state.view === "wiki") {
+        openWikiEditor(null);
+        return;
+      }
+      const map = { worlds: "worlds", characters: "characters", events: "events", arcs: "arcs", notes: "notes" };
+      if (map[state.view]) openModal(map[state.view]);
     });
 
     document.getElementById("save-file-btn").addEventListener("click", async () => {
       const stores = ["worlds","characters","events","arcs","notes","manuscript","wiki"];
       const data = {};
       for (const s of stores) data[s] = await dbGetAll(s);
-      const blob = new Blob([JSON.stringify({ app: "Quill & Compass", ...data }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "Quill & Compass", savedAt: new Date().toISOString(), ...data }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = "quill-compass-backup.json";
       a.click();
       URL.revokeObjectURL(url);
-      toast("Saved");
+      toast("Saved to Files");
     });
 
     document.getElementById("load-file-btn").addEventListener("click", () => {
@@ -600,18 +1324,14 @@
       input.onchange = async () => {
         const f = input.files[0];
         if (!f) return;
-        const text = await f.text();
         try {
-          const data = JSON.parse(text);
-          const db = await openDB();
-          const stores = ["worlds","characters","events","arcs","notes","manuscript","wiki"];
-          const tx = db.transaction(stores, "readwrite");
-          for (const s of stores) {
-            const os = tx.objectStore(s);
-            os.clear();
-            for (const it of data[s] || []) os.put(it);
+          const data = JSON.parse(await f.text());
+          for (const s of ["worlds","characters","events","arcs","notes","manuscript","wiki"]) {
+            await dbClear(s);
+            for (const it of data[s] || []) await dbPut(s, it);
           }
-          tx.oncomplete = () => { renderView(); toast("Loaded"); };
+          renderView();
+          toast("Loaded from Files");
         } catch {
           toast("Could not load file");
         }
@@ -621,7 +1341,12 @@
 
     if (location.hash) {
       const v = location.hash.slice(1);
-      if (["worlds","characters","events","arcs","notes","favourites"].includes(v)) state.view = v;
+      if (["worlds","characters","events","arcs","notes","wiki","favourites"].includes(v)) {
+        state.view = v;
+        document.querySelectorAll(".nav-item").forEach((b) => {
+          b.classList.toggle("active", b.dataset.view === v);
+        });
+      }
     }
 
     renderView();
