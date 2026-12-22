@@ -18,7 +18,6 @@
       --paper-3: #efe8d6;
       --border: #e2d6ba;
       --danger: #b3453a;
-      --ok: #3f7d58;
       --radius: 12px;
       --radius-sm: 8px;
       --shadow: 0 4px 18px rgba(31, 42, 68, 0.08);
@@ -38,7 +37,6 @@
       --paper-3: #232b3f;
       --border: #2e3750;
       --danger: #e07a6e;
-      --ok: #7bc49a;
       --sidebar-bg: #0e131e;
       --sidebar-fg: #ece5d3;
       --sidebar-active: #d6b784;
@@ -51,117 +49,76 @@
       background: var(--paper); color: var(--ink);
     }
     .layout { display: flex; min-height: 100vh; }
-
     .sidebar {
-      width: 240px;
-      background: var(--sidebar-bg);
-      color: var(--sidebar-fg);
-      display: flex; flex-direction: column;
-      padding: 1.25rem 1rem; gap: 1.5rem;
+      width: 240px; background: var(--sidebar-bg); color: var(--sidebar-fg);
+      display: flex; flex-direction: column; padding: 1.25rem 1rem; gap: 1.5rem;
       position: sticky; top: 0; height: 100vh; flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
-    .brand > div { min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 0.7rem; }
     .brand-mark { width: 38px; height: 38px; color: var(--sidebar-active); flex-shrink: 0; }
-    .brand-name { font-size: 1.05rem; font-weight: bold; letter-spacing: 0.4px; line-height: 1.15; }
+    .brand-name { font-size: 1.05rem; font-weight: bold; letter-spacing: 0.4px; }
     .brand-sub { font-size: 0.7rem; opacity: 0.7; letter-spacing: 0.4px; text-transform: uppercase; }
-
     .nav { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
     .nav-item {
       display: flex; align-items: center; gap: 0.7rem;
-      padding: 0.65rem 0.8rem;
-      border-radius: var(--radius-sm);
-      background: transparent; border: none;
-      color: var(--sidebar-fg);
-      font-family: inherit; font-size: 0.95rem;
-      cursor: pointer; text-align: left;
+      padding: 0.65rem 0.8rem; border-radius: var(--radius-sm);
+      background: transparent; border: none; color: var(--sidebar-fg);
+      font-family: inherit; font-size: 0.95rem; cursor: pointer; text-align: left;
     }
     .nav-item.active { background: var(--sidebar-active); color: #1f2a44; font-weight: bold; }
-
     .sidebar-footer {
       display: flex; flex-direction: column; gap: 0.25rem;
-      border-top: 1px solid var(--sidebar-hover);
-      padding-top: 1rem;
+      border-top: 1px solid var(--sidebar-hover); padding-top: 1rem;
     }
     .ghost-btn {
       display: flex; align-items: center; gap: 0.6rem;
-      padding: 0.5rem 0.7rem;
-      background: transparent; border: none;
-      color: var(--sidebar-fg);
-      opacity: 0.85; cursor: pointer;
-      font-family: inherit; font-size: 0.9rem;
-      border-radius: var(--radius-sm); text-align: left;
+      padding: 0.5rem 0.7rem; background: transparent; border: none;
+      color: var(--sidebar-fg); opacity: 0.85; cursor: pointer;
+      font-family: inherit; font-size: 0.9rem; border-radius: var(--radius-sm); text-align: left;
     }
-    .icon { width: 18px; height: 18px; flex-shrink: 0; }
-
-    .main {
-      flex: 1; padding: 1.75rem 2rem 3rem;
-      max-width: 1200px; margin: 0 auto; width: 100%; min-width: 0;
-    }
-    .page-header {
-      display: flex; justify-content: space-between; align-items: flex-end;
-      gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;
-    }
+    .main { flex: 1; padding: 1.75rem 2rem 3rem; max-width: 1200px; margin: 0 auto; width: 100%; min-width: 0; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
     .page-header h1 { margin: 0; font-size: 1.8rem; }
     .subtitle { margin: 0.25rem 0 0; color: var(--ink-soft); font-style: italic; }
     .header-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-
-    .search-wrap { position: relative; display: flex; align-items: center; }
-    .search-wrap .icon { position: absolute; left: 0.65rem; color: var(--ink-soft); pointer-events: none; }
     .search-wrap input {
-      font-family: inherit; font-size: 0.95rem;
-      padding: 0.55rem 0.8rem 0.55rem 2.1rem;
+      font-family: inherit; font-size: 0.95rem; padding: 0.55rem 0.8rem;
       border: 1px solid var(--border); border-radius: var(--radius);
-      background: var(--paper-2); color: var(--ink); min-width: 200px;
+      background: var(--paper-2); color: var(--ink); min-width: 180px;
     }
-
     .btn {
       display: inline-flex; align-items: center; gap: 0.4rem;
-      font-family: inherit; font-size: 0.95rem;
-      padding: 0.55rem 1rem; border-radius: var(--radius);
-      border: 1px solid var(--border);
-      background: var(--paper-2); color: var(--ink);
-      cursor: pointer;
+      font-family: inherit; font-size: 0.95rem; padding: 0.55rem 1rem;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      background: var(--paper-2); color: var(--ink); cursor: pointer;
     }
     .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
     .btn.danger { color: var(--danger); border-color: var(--danger); }
-
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 1rem;
-    }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
     .card {
       background: var(--paper-2); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 1rem 1.1rem;
-      box-shadow: var(--shadow);
-      display: flex; flex-direction: column; gap: 0.5rem;
+      box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 0.5rem;
     }
     .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
     .card h3 { margin: 0; font-size: 1.08rem; }
     .card p { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
-
     .tag-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
     .tag {
-      font-size: 0.72rem; background: var(--paper-3);
-      border: 1px solid var(--border); border-radius: 999px;
-      padding: 0.15rem 0.6rem; color: var(--ink-soft);
+      font-size: 0.72rem; background: var(--paper-3); border: 1px solid var(--border);
+      border-radius: 999px; padding: 0.15rem 0.6rem; color: var(--ink-soft);
     }
     .tag.cat { color: var(--brass); border-color: var(--brass-soft); background: transparent; }
-
-    .star-btn { background: transparent; border: none; cursor: pointer; color: var(--brass); opacity: 0.35; padding: 0.1rem; }
+    .star-btn { background: transparent; border: none; cursor: pointer; color: var(--brass); opacity: 0.35; padding: 0.1rem; font-size: 1.1rem; }
     .star-btn.active { opacity: 1; }
-
     .card-actions { display: flex; gap: 0.4rem; margin-top: 0.4rem; flex-wrap: wrap; }
     .card-actions .btn { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
-
     .card-image {
       width: 100%; aspect-ratio: 4 / 5; max-height: 420px;
       border-radius: var(--radius-sm);
       background-size: contain; background-repeat: no-repeat; background-position: center;
       background-color: var(--paper-3); border: 1px solid var(--border);
     }
-
     .modal { position: fixed; inset: 0; background: rgba(20, 26, 40, 0.55); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
     .modal.hidden { display: none; }
     .modal-content {
@@ -179,7 +136,7 @@
     #form-fields { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.9rem; }
     .field { display: flex; flex-direction: column; gap: 0.3rem; }
     .field label { font-size: 0.85rem; color: var(--ink-soft); }
-    .field input, .field textarea, .field select {
+    .field input, .field textarea {
       font-family: inherit; font-size: 0.95rem; padding: 0.55rem 0.7rem;
       border: 1px solid var(--border); border-radius: var(--radius-sm);
       background: var(--paper); color: var(--ink);
@@ -190,7 +147,6 @@
       padding: 1rem 1.25rem; border-top: 1px solid var(--border);
       position: sticky; bottom: 0; background: var(--paper-2);
     }
-
     .chip-select {
       display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.5rem;
       border: 1px solid var(--border); border-radius: var(--radius-sm);
@@ -198,11 +154,9 @@
     }
     .chip {
       font-size: 0.8rem; padding: 0.25rem 0.6rem; border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--paper-2); color: var(--ink); cursor: pointer;
+      border: 1px solid var(--border); background: var(--paper-2); color: var(--ink); cursor: pointer;
     }
     .chip.selected { background: var(--brass); border-color: var(--brass); color: #1f2a44; font-weight: bold; }
-
     .image-picker { display: flex; flex-direction: column; gap: 0.5rem; border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 0.6rem; background: var(--paper); }
     .image-picker-preview {
       width: 100%; aspect-ratio: 4 / 5; max-height: 420px;
@@ -211,19 +165,16 @@
       background-color: var(--paper-3); border: 1px solid var(--border);
     }
     .image-picker-actions { display: flex; gap: 0.5rem; }
-
     .md-body { line-height: 1.55; color: var(--ink); font-size: 0.92rem; }
     .md-body h1, .md-body h2, .md-body h3 { margin: 0.6em 0 0.3em; font-size: 1.05rem; }
     .md-body p { margin: 0.4em 0; }
     .md-body ul, .md-body ol { margin: 0.4em 0 0.4em 1.2em; padding: 0; }
     .md-body blockquote { margin: 0.5em 0; padding: 0.2em 0.8em; border-left: 3px solid var(--brass); color: var(--ink-soft); font-style: italic; }
-
     .empty {
       grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;
       color: var(--ink-soft); background: var(--paper-2);
       border: 1px dashed var(--border); border-radius: var(--radius);
     }
-
     .toast {
       position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
       background: var(--ink); color: var(--paper);
@@ -232,7 +183,6 @@
       transition: opacity 0.3s ease;
     }
     .toast.hidden { opacity: 0; pointer-events: none; }
-
     .ms-part { background: var(--paper-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
     .ms-part-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
     .ms-part-title { font-size: 1.15rem; font-weight: bold; margin: 0; }
@@ -247,11 +197,6 @@
     .ms-editor-tools { display: flex; gap: 0.4rem; flex-wrap: wrap; }
     .ms-editor-body { flex: 1; overflow-y: auto; padding: 1rem; max-width: 720px; margin: 0 auto; width: 100%; }
     .ms-editor-body textarea { width: 100%; min-height: 60vh; font-family: Georgia, serif; font-size: 1.05rem; line-height: 1.65; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--paper-2); color: var(--ink); }
-    .ms-char-picker { position: absolute; top: 60px; left: 1rem; right: 1rem; max-width: 320px; background: var(--paper-2); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lift); max-height: 220px; overflow-y: auto; z-index: 160; }
-    .ms-char-picker.hidden { display: none; }
-    .ms-char-picker button { display: block; width: 100%; text-align: left; padding: 0.55rem 0.8rem; background: transparent; border: none; border-bottom: 1px solid var(--border); font-family: inherit; font-size: 0.9rem; cursor: pointer; color: var(--ink); }
-    .ms-editor-status { padding: 0.4rem 1rem; font-size: 0.78rem; color: var(--ink-soft); border-top: 1px solid var(--border); background: var(--paper-2); display: flex; justify-content: space-between; }
-
     @media (max-width: 780px) {
       .layout { flex-direction: column; }
       .sidebar { width: 100%; height: auto; flex-direction: row; align-items: center; padding: 0.75rem 1rem; position: static; flex-wrap: wrap; gap: 0.75rem; }
@@ -278,9 +223,8 @@
           <div class="brand-sub">Worlds · Characters · Manuscript</div>
         </div>
       </div>
-
       <nav class="nav">
-        <button class="nav-item" data-view="worlds">World-Building</button>
+        <button class="nav-item active" data-view="worlds">World-Building</button>
         <button class="nav-item" data-view="characters">Characters</button>
         <button class="nav-item" data-view="events">Timeline</button>
         <button class="nav-item" data-view="arcs">Story Arcs</button>
@@ -288,7 +232,6 @@
         <button class="nav-item" data-view="manuscript">Manuscript</button>
         <button class="nav-item" data-view="favourites">Favourites</button>
       </nav>
-
       <div class="sidebar-footer">
         <button id="save-file-btn" class="ghost-btn">Save File</button>
         <button id="load-file-btn" class="ghost-btn">Load File</button>
@@ -311,7 +254,6 @@
           </button>
         </div>
       </header>
-
       <section id="content-area"></section>
     </main>
   </div>
@@ -393,7 +335,7 @@
       worlds: [
         { name: "name", label: "Name", type: "text", required: true },
         { name: "category", label: "Category", type: "text" },
-        { name: "tags", label: "Tags (comma separated)", type: "text" },
+        { name: "tags", label: "Tags", type: "text" },
         { name: "summary", label: "Summary", type: "textarea" },
         { name: "details", label: "Details", type: "textarea" },
         { name: "image", label: "Image", type: "image" },
@@ -404,6 +346,7 @@
         { name: "image", label: "Portrait", type: "image" },
         { name: "age", label: "Age", type: "text" },
         { name: "gender", label: "Gender", type: "text" },
+        { name: "birth", label: "Birth", type: "text" },
         { name: "species", label: "Species", type: "text" },
         { name: "country", label: "Country", type: "text" },
         { name: "language", label: "Language", type: "textarea" },
@@ -415,9 +358,22 @@
         { name: "traits", label: "Traits", type: "tags" },
         { name: "strengths", label: "Strengths", type: "tags" },
         { name: "weaknesses", label: "Weaknesses", type: "tags" },
-        { name: "motivation", label: "Motivation", type: "textarea" },
+        { name: "archetype", label: "Archetype", type: "textarea" },
         { name: "conflict", label: "Conflict", type: "textarea" },
-        { name: "tags", label: "Tags (comma separated)", type: "text" },
+        { name: "motivation", label: "Motivation", type: "textarea" },
+        { name: "height", label: "Height", type: "text" },
+        { name: "weight", label: "Weight", type: "text" },
+        { name: "build", label: "Build", type: "text" },
+        { name: "eyeColor", label: "Eye Colour", type: "textarea" },
+        { name: "hairColor", label: "Hair Colour", type: "textarea" },
+        { name: "clothing", label: "Clothing", type: "textarea" },
+        { name: "expression", label: "Expression", type: "textarea" },
+        { name: "posture", label: "Posture", type: "textarea" },
+        { name: "tics", label: "Tics", type: "textarea" },
+        { name: "voice", label: "Voice", type: "textarea" },
+        { name: "scent", label: "Scent", type: "textarea" },
+        { name: "aesthetic", label: "Aesthetic", type: "textarea" },
+        { name: "tags", label: "Tags", type: "text" },
       ],
       events: [
         { name: "title", label: "Title", type: "text", required: true },
@@ -438,7 +394,7 @@
       ],
     };
 
-    const state = { view: "worlds", search: "", timelineWorld: "" };
+    const state = { view: "worlds", search: "" };
     let editingId = null;
     let currentStore = null;
 
@@ -459,7 +415,6 @@
     }
     function wordCount(s) { return s ? s.trim().split(/\s+/).filter(Boolean).length : 0; }
 
-    // Theme
     (function() {
       const saved = localStorage.getItem("qc-theme") || "light";
       document.documentElement.setAttribute("data-theme", saved);
@@ -471,7 +426,6 @@
       localStorage.setItem("qc-theme", next);
     });
 
-    // Nav
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
@@ -576,6 +530,10 @@
       head.className = "card-head";
       const title = document.createElement("h3");
       title.textContent = item.name || item.title || "(Untitled)";
+      if (store === "characters") {
+        title.style.cursor = "pointer";
+        title.addEventListener("click", () => openCharacterView(item));
+      }
       head.appendChild(title);
 
       const star = document.createElement("button");
@@ -593,6 +551,10 @@
         const img = document.createElement("div");
         img.className = "card-image";
         img.style.backgroundImage = `url("${item.image}")`;
+        if (store === "characters") {
+          img.style.cursor = "pointer";
+          img.addEventListener("click", () => openCharacterView(item));
+        }
         card.appendChild(img);
       }
 
@@ -602,6 +564,15 @@
         const t = document.createElement("span");
         t.className = "tag cat";
         t.textContent = item.category;
+        row.appendChild(t);
+        card.appendChild(row);
+      }
+      if (store === "characters" && item.role) {
+        const row = document.createElement("div");
+        row.className = "tag-row";
+        const t = document.createElement("span");
+        t.className = "tag cat";
+        t.textContent = item.role;
         row.appendChild(t);
         card.appendChild(row);
       }
@@ -629,10 +600,21 @@
 
       const actions = document.createElement("div");
       actions.className = "card-actions";
+
+      if (store === "characters") {
+        const viewBtn = document.createElement("button");
+        viewBtn.className = "btn";
+        viewBtn.textContent = "View";
+        viewBtn.addEventListener("click", () => openCharacterView(item));
+        actions.appendChild(viewBtn);
+      }
+
       const editBtn = document.createElement("button");
       editBtn.className = "btn";
       editBtn.textContent = "Edit";
       editBtn.addEventListener("click", () => openModal(store, item));
+      actions.appendChild(editBtn);
+
       const delBtn = document.createElement("button");
       delBtn.className = "btn danger";
       delBtn.textContent = "Delete";
@@ -643,11 +625,145 @@
           toast("Deleted");
         }
       });
-      actions.appendChild(editBtn);
       actions.appendChild(delBtn);
-      card.appendChild(actions);
 
+      card.appendChild(actions);
       return card;
+    }
+
+    function openCharacterView(item) {
+      const overlay = document.createElement("div");
+      overlay.className = "modal";
+      overlay.style.zIndex = "150";
+
+      const content = document.createElement("div");
+      content.className = "modal-content";
+
+      const header = document.createElement("div");
+      header.className = "modal-header";
+      const h3 = document.createElement("h3");
+      h3.textContent = item.name || "(Untitled)";
+      header.appendChild(h3);
+
+      const headerBtns = document.createElement("div");
+      headerBtns.style.display = "flex";
+      headerBtns.style.gap = "0.4rem";
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "btn";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => {
+        overlay.remove();
+        openModal("characters", item);
+      });
+      headerBtns.appendChild(editBtn);
+
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "icon-btn";
+      closeBtn.textContent = "✕";
+      closeBtn.addEventListener("click", () => overlay.remove());
+      headerBtns.appendChild(closeBtn);
+
+      header.appendChild(headerBtns);
+      content.appendChild(header);
+
+      const body = document.createElement("div");
+      body.style.padding = "1.25rem";
+
+      if (item.image) {
+        const img = document.createElement("div");
+        img.className = "card-image";
+        img.style.backgroundImage = `url("${item.image}")`;
+        img.style.marginBottom = "1rem";
+        body.appendChild(img);
+      }
+
+      if (item.role) {
+        const row = document.createElement("div");
+        row.className = "tag-row";
+        row.style.marginBottom = "1rem";
+        const t = document.createElement("span");
+        t.className = "tag cat";
+        t.textContent = item.role;
+        row.appendChild(t);
+        for (const tg of parseTags(item.tags)) {
+          const s = document.createElement("span");
+          s.className = "tag";
+          s.textContent = tg;
+          row.appendChild(s);
+        }
+        body.appendChild(row);
+      }
+
+      const groups = [
+        { title: "Demographics", keys: ["age", "gender", "birth", "species", "country", "language"] },
+        { title: "Backstory & Motivation", keys: ["backstory", "goal", "trauma", "obsession", "motivation", "conflict"] },
+        { title: "Traits & Personality", keys: ["mbti", "traits", "strengths", "weaknesses", "archetype"] },
+        { title: "Physical Appearance", keys: ["height", "weight", "build", "eyeColor", "hairColor", "clothing", "expression", "posture", "tics", "voice", "scent", "aesthetic"] },
+      ];
+
+      for (const grp of groups) {
+        const filled = grp.keys.filter(k => {
+          const v = item[k];
+          return Array.isArray(v) ? v.length > 0 : (v && String(v).trim() !== "");
+        });
+        if (!filled.length) continue;
+
+        const sec = document.createElement("div");
+        sec.style.marginBottom = "1.25rem";
+        const secTitle = document.createElement("h4");
+        secTitle.textContent = grp.title;
+        secTitle.style.margin = "0 0 0.5rem";
+        secTitle.style.fontSize = "0.78rem";
+        secTitle.style.letterSpacing = "1px";
+        secTitle.style.textTransform = "uppercase";
+        secTitle.style.color = "var(--brass)";
+        sec.appendChild(secTitle);
+
+        for (const k of filled) {
+          const fieldDef = SCHEMAS.characters.find(f => f.name === k);
+          const lblText = fieldDef ? fieldDef.label : k;
+          const val = item[k];
+
+          const wrap = document.createElement("div");
+          wrap.style.marginBottom = "0.75rem";
+
+          const lbl = document.createElement("div");
+          lbl.textContent = lblText;
+          lbl.style.fontSize = "0.72rem";
+          lbl.style.textTransform = "uppercase";
+          lbl.style.color = "var(--ink-soft)";
+          lbl.style.marginBottom = "0.2rem";
+          wrap.appendChild(lbl);
+
+          if (Array.isArray(val)) {
+            const chips = document.createElement("div");
+            chips.className = "tag-row";
+            for (const t of val) {
+              const chip = document.createElement("span");
+              chip.className = "tag";
+              chip.textContent = t;
+              chips.appendChild(chip);
+            }
+            wrap.appendChild(chips);
+          } else if (fieldDef?.type === "textarea") {
+            const div = document.createElement("div");
+            div.className = "md-body";
+            div.innerHTML = renderMarkdown(String(val));
+            wrap.appendChild(div);
+          } else {
+            const div = document.createElement("div");
+            div.textContent = String(val);
+            wrap.appendChild(div);
+          }
+          sec.appendChild(wrap);
+        }
+        body.appendChild(sec);
+      }
+
+      content.appendChild(body);
+      overlay.appendChild(content);
+      document.body.appendChild(overlay);
     }
 
     async function renderGlobalSearch(container) {
@@ -780,7 +896,6 @@
         for (const ch of chs) {
           const row = document.createElement("div");
           row.className = "ms-chapter";
-
           const left = document.createElement("div");
           const t = document.createElement("div");
           t.style.fontWeight = "bold";
@@ -854,7 +969,6 @@
       textarea.value = chapter.body || "";
       body.appendChild(textarea);
       overlay.appendChild(body);
-
       document.body.appendChild(overlay);
     }
 
@@ -868,12 +982,14 @@
           const label = document.createElement("label");
           label.textContent = field.label;
           wrapper.appendChild(label);
+
           const picker = document.createElement("div");
           picker.className = "image-picker";
           picker.dataset.imageField = field.name;
           const preview = document.createElement("div");
           preview.className = "image-picker-preview";
           picker.appendChild(preview);
+
           const actions = document.createElement("div");
           actions.className = "image-picker-actions";
           const fileInput = document.createElement("input");
@@ -898,6 +1014,7 @@
           actions.appendChild(fileInput);
           picker.appendChild(actions);
           wrapper.appendChild(picker);
+
           fileInput.addEventListener("change", () => {
             const f = fileInput.files[0];
             if (!f) return;
@@ -908,6 +1025,7 @@
             };
             reader.readAsDataURL(f);
           });
+
           wrapper._setImageValue = (dataUrl) => {
             picker.dataset.imageValue = dataUrl || "";
             preview.style.backgroundImage = dataUrl ? `url("${dataUrl}")` : "";
@@ -967,7 +1085,6 @@
         let input;
         if (field.type === "textarea") input = document.createElement("textarea");
         else { input = document.createElement("input"); input.type = "text"; }
-
         input.id = `field-${field.name}`;
         if (field.required) input.required = true;
         wrapper.appendChild(input);
@@ -1050,7 +1167,6 @@
       if (map[state.view]) openModal(map[state.view]);
     });
 
-    // Save / Load real files
     document.getElementById("save-file-btn").addEventListener("click", async () => {
       const [worlds, characters, events, arcs, notes, manuscript] = await Promise.all([
         dbGetAll("worlds"), dbGetAll("characters"), dbGetAll("events"),
