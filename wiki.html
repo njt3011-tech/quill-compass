@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quill &amp; Compass — Wiki</title>
+  <meta name="theme-color" content="#111111" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d0c0b;
+      --surface: #171513;
+      --surface-2: #1f1c19;
+      --surface-3: #282420;
+      --border: #332d27;
+      --text: #f4f1ea;
+      --muted: #9a9287;
+      --accent: #e27a4d;
+      --accent-soft: rgba(226, 122, 77, 0.16);
+      --accent-border: rgba(226, 122, 77, 0.45);
+      --danger: #d65a4a;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+    [data-theme="light"] {
+      --bg: #f6f1e4;
+      --surface: #ffffff;
+      --surface-2: #efe8d6;
+      --surface-3: #e5dcc6;
+      --border: #d9ccb0;
+      --text: #1f2a44;
+      --muted: #5a6785;
+      --accent: #b05e32;
+      --accent-soft: rgba(176, 94, 50, 0.12);
+      --accent-border: rgba(176, 94, 50, 0.4);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; }
+
+    .app {
+      max-width: 820px; margin: 0 auto;
+      min-height: 100vh; padding: 1rem 1rem 6rem;
+      display: flex; flex-direction: column;
+    }
+
+    .top-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.25rem 0; margin-bottom: 0.75rem;
+    }
+    .back-btn {
+      background: transparent; border: none; color: var(--accent);
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; cursor: pointer; padding: 0.3rem 0;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .breadcrumb { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+    .page-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2rem; font-weight: 700; margin: 0.2rem 0 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .search-row {
+      display: flex; gap: 0.5rem; margin-bottom: 0.9rem;
+    }
+    .search-box {
+      flex: 1; display: flex; align-items: center; gap: 0.6rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 0.65rem 0.9rem;
+    }
+    .search-box input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text); font-size: 0.95rem;
+    }
+    .search-box input::placeholder { color: var(--muted); }
+    .icon-square-btn {
+      width: 44px; height: 44px; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); display: grid; place-items: center; cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .wiki-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.5rem; margin-bottom: 1rem; position: relative;
+    }
+    .cat-picker-btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--accent); color: #160f0b; border: none;
+      border-radius: var(--radius-sm); padding: 0.55rem 0.85rem;
+      font-weight: 800; font-size: 0.78rem; letter-spacing: 0.08em;
+      text-transform: uppercase; cursor: pointer;
+    }
+    .view-toggle {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 0.2rem; gap: 0.2rem;
+    }
+    .view-toggle button {
+      background: transparent; border: none; color: var(--muted);
+      padding: 0.4rem 0.65rem; border-radius: 6px; cursor: pointer;
+      font-size: 0.75rem; font-weight: 700;
+    }
+    .view-toggle button.active { background: var(--accent); color: #160f0b; }
+
+    .cat-dropdown {
+      position: absolute; top: calc(100% + 0.4rem); left: 0;
+      width: min(300px, 85vw);
+      background: #141210; border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 0.4rem;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.55); z-index: 50;
+    }
+    [data-theme="light"] .cat-dropdown { background: var(--surface); }
+    .cat-dropdown.hidden { display: none; }
+    .cat-option {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 0.7rem 0.8rem; border-radius: var(--radius-sm);
+      background: transparent; border: none; color: var(--text);
+      font-size: 0.92rem; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .cat-option:hover { background: var(--surface-2); }
+    .cat-option.selected {
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .cat-divider { height: 1px; background: var(--border); margin: 0.3rem 0; }
+
+    .wiki-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem;
+    }
+    .wiki-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 0.85rem;
+      display: flex; flex-direction: column; gap: 0.45rem;
+      cursor: pointer; text-align: left; color: var(--text);
+      position: relative;
+    }
+    .wiki-card.new-card {
+      border-style: dashed; align-items: center; justify-content: center;
+      min-height: 110px; color: var(--muted); font-size: 0.85rem;
+    }
+    .wiki-card-thumb {
+      width: 100%; height: 96px; border-radius: var(--radius-sm);
+      background-size: cover; background-position: center;
+      background-color: var(--surface-3);
+    }
+    .wiki-card-title { font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
+    .wiki-card-sub { font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+    .wiki-card-refine { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Full-screen Entry Editor / Viewer */
+    .entry-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 100;
+      overflow-y: auto; display: flex; flex-direction: column;
+    }
+    .entry-screen.hidden { display: none; }
+    .entry-topbar {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; justify-content: flex-end; gap: 0.5rem;
+      padding: 0.75rem 1rem; background: linear-gradient(var(--bg) 70%, transparent);
+    }
+    .pill-icon-btn {
+      width: 42px; height: 42px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--accent); display: grid; place-items: center;
+      font-size: 1rem; cursor: pointer;
+    }
+    .pill-icon-btn.primary { background: var(--accent); color: #160f0b; border-color: var(--accent); }
+    .entry-body {
+      max-width: 720px; width: 100%; margin: 0 auto;
+      padding: 0 1rem 5rem; display: flex; flex-direction: column; gap: 1.1rem;
+    }
+
+    .entry-image-frame {
+      width: 180px; height: 230px; margin: 0 auto;
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px; background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .entry-image-preview {
+      width: 100%; height: 100%; border-radius: 4px;
+      background-size: cover; background-position: center;
+      background-color: var(--surface-3);
+    }
+
+    .section-kicker {
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent);
+      margin: 0.4rem 0 0.25rem; display: flex; align-items: center; gap: 0.4rem;
+    }
+    .entry-title-input {
+      width: 100%; background: transparent; border: none; outline: none;
+      color: var(--text); font-family: Georgia, serif;
+      font-size: 2rem; font-weight: 700; line-height: 1.15;
+      padding: 0.1rem 0 0.4rem;
+    }
+    .entry-title-view {
+      font-family: Georgia, serif; font-size: 2rem; font-weight: 700;
+      line-height: 1.15; margin: 0 0 0.4rem;
+    }
+
+    .meta-field { display: flex; flex-direction: column; gap: 0.3rem; }
+    .meta-label {
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    .meta-select {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); border-radius: var(--radius-sm);
+      padding: 0.7rem 0.85rem; font-size: 0.9rem; font-weight: 600;
+      width: fit-content; min-width: 190px;
+    }
+
+    .inline-tag-row {
+      display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border); padding: 0.55rem 0;
+    }
+    .inline-tag-label { font-family: Georgia, serif; font-style: italic; color: var(--muted); font-size: 0.9rem; }
+    .inline-tag-input {
+      flex: 1; min-width: 90px; background: transparent; border: none;
+      outline: none; color: var(--text); font-family: Georgia, serif;
+      font-style: italic; font-size: 0.92rem;
+    }
+    .tag-pill {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 6px; padding: 0.25rem 0.55rem;
+      font-size: 0.78rem; cursor: pointer;
+    }
+
+    .attrs-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 0.6rem;
+    }
+    .trash-btn { background: transparent; border: none; color: var(--muted); font-size: 1rem; cursor: pointer; }
+
+    .attr-row {
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 0;
+      display: flex; flex-direction: column; gap: 0.35rem;
+      position: relative;
+    }
+    .attr-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    .attr-name-input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text); font-size: 0.75rem; font-weight: 800;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .attr-controls { display: flex; gap: 0.45rem; color: var(--muted); font-size: 0.8rem; }
+    .attr-controls button { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 0.1rem; }
+
+    .attr-value-input {
+      width: 100%; background: transparent; border: none; outline: none;
+      color: var(--text); font-family: Georgia, serif; font-style: italic;
+      font-size: 1.02rem; line-height: 1.45; resize: vertical;
+    }
+    .attr-chips-wrap {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
+    }
+    .attr-chip {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 4px; padding: 0.35rem 0.55rem;
+      font-size: 0.86rem; color: var(--text); cursor: pointer;
+    }
+    .attr-add-chip {
+      background: transparent; border: none; color: var(--muted);
+      font-family: Georgia, serif; font-style: italic; font-size: 0.85rem;
+      cursor: pointer; padding: 0.3rem;
+    }
+
+    .add-attr-bar {
+      display: flex; gap: 1.25rem; align-items: center;
+      padding: 0.85rem 0; border-top: 1px solid var(--border);
+      margin-top: 0.4rem;
+    }
+    .add-attr-btn {
+      background: transparent; border: none; color: var(--accent);
+      font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em;
+      text-transform: uppercase; cursor: pointer;
+    }
+
+    .summary-body {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.08rem; line-height: 1.65; color: var(--text);
+      background: transparent; border: none; outline: none;
+      width: 100%; min-height: 180px; resize: vertical;
+      white-space: pre-wrap;
+    }
+    .summary-rendered { font-family: Georgia, serif; font-size: 1.05rem; line-height: 1.65; }
+    .summary-rendered h1, .summary-rendered h2, .summary-rendered h3 { margin: 0.7em 0 0.3em; }
+    .summary-rendered p { margin: 0.65em 0; }
+
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 110;
+      display: flex; justify-content: center; pointer-events: none;
+    }
+    .bottom-pill {
+      pointer-events: auto;
+      background: rgba(23, 21, 19, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 0.45rem 0.7rem;
+      display: flex; gap: 0.3rem; margin-bottom: 1rem;
+      backdrop-filter: blur(10px);
+    }
+    .bottom-pill button {
+      background: transparent; border: none; color: var(--muted);
+      padding: 0.45rem 0.7rem; border-radius: 10px;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .bottom-pill button.active { background: var(--accent); color: #160f0b; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: grid; place-items: center; z-index: 200; padding: 1rem;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-box {
+      width: min(420px, 100%); background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.1rem; display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .modal-box input, .modal-box textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 0.65rem; color: var(--text);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="wiki-screen">
+    <div class="top-nav">
+      <button class="back-btn" id="back-to-app">‹ RETURN</button>
+      <span class="breadcrumb">◆ Wiki</span>
+    </div>
+
+    <h1 class="page-title">Wiki</h1>
+
+    <div class="search-row">
+      <div class="search-box">
+        <span style="color:var(--muted)">⌕</span>
+        <input id="wiki-search" type="search" placeholder="Search…" />
+      </div>
+      <button class="icon-square-btn" title="Filter / sort">⌄</button>
+    </div>
+
+    <div class="wiki-toolbar">
+      <button class="cat-picker-btn" id="cat-picker-btn">
+        <span id="cat-picker-label">HISTORY</span>
+        <span>⌃</span>
+      </button>
+      <div class="view-toggle">
+        <button id="grid-view-btn" class="active">▤</button>
+        <button id="list-view-btn">☰</button>
+      </div>
+
+      <div class="cat-dropdown hidden" id="cat-dropdown"></div>
+    </div>
+
+    <div id="wiki-content"></div>
+  </div>
+
+  <div class="entry-screen hidden" id="entry-screen">
+    <div class="entry-topbar" id="entry-topbar"></div>
+    <div class="entry-body" id="entry-body"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-pill">
+      <button data-go="home">Home</button>
+      <button data-go="characters">Characters</button>
+      <button data-go="gallery">Gallery</button>
+      <button data-go="timeline">Timeline</button>
+      <button class="active" data-go="wiki">Wiki</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="name-modal">
+    <div class="modal-box">
+      <h3 style="margin:0;font-family:Georgia,serif">Add attribute</h3>
+      <input id="new-attr-name" placeholder="e.g. LEADER / FOUNDER" />
+      <div style="display:flex;gap:0.5rem;justify-content:flex-end">
+        <button class="pill-icon-btn" id="new-attr-cancel">✕</button>
+        <button class="pill-icon-btn primary" id="new-attr-confirm">✓</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_NAME = "quill_compass_v2";
+    const DB_VERSION = 2;
+    const STORE = "wiki";
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          ["worlds","characters","events","arcs","notes","manuscript",STORE].forEach((name) => {
+            if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: "id" });
+          });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbAll(store) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(store, "readonly").objectStore(store).getAll();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function dbPut(store, item) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, "readwrite");
+        tx.objectStore(store).put(item);
+        tx.oncomplete = () => resolve(item);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function dbDel(store, id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, "readwrite");
+        tx.objectStore(store).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    const CATEGORIES = [
+      { id: "history", label: "HISTORY", icon: "🏛", refinements: ["Era", "Event", "War", "Treaty", "Ancient Era"] },
+      { id: "factions", label: "FACTIONS", icon: "🛡", refinements: ["Guild", "Order", "Cult", "Kingdom", "Advanced Ancient Civilisation", "House"] },
+      { id: "lore", label: "LORE", icon: "📜", refinements: ["Magic System", "Legend", "Prophecy", "Religion", "Myth"] },
+      { id: "culture", label: "CULTURE", icon: "🎭", refinements: ["Custom", "Festival", "Language", "Tradition", "Law"] },
+      { id: "items", label: "ITEMS", icon: "⚔", refinements: ["Weapon", "Artefact", "Relic", "Book", "Tool"] },
+      { id: "ecology", label: "ECOLOGY", icon: "🌿", refinements: ["Creature", "Flora", "Biome", "Climate", "Disease"] },
+      { id: "locations", label: "LOCATIONS", icon: "📍", refinements: ["Continent", "Region", "City", "Citadel", "Ruin", "Realm"] },
+      { id: "families", label: "FAMILIES", icon: "👥", refinements: ["Dynasty", "Clan", "Bloodline", "Noble House"] },
+    ];
+
+    const state = {
+      category: "history",
+      viewMode: "grid",
+      search: "",
+      editing: null, // item object currently in editor/viewer
+      reading: false,
+    };
+
+    function uid() { return crypto.randomUUID ? crypto.randomUUID() : "id-" + Math.random().toString(36).slice(2); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+    function md(text) {
+      if (!text) return "";
+      const raw = window.marked ? window.marked.parse(text, { breaks: true, gfm: true }) : text;
+      return window.DOMPurify ? window.DOMPurify.sanitize(raw) : raw;
+    }
+
+    // Build category dropdown
+    function renderCategoryDropdown() {
+      const dd = document.getElementById("cat-dropdown");
+      dd.innerHTML = "";
+      for (const cat of CATEGORIES) {
+        const btn = document.createElement("button");
+        btn.className = "cat-option" + (cat.id === state.category ? " selected" : "");
+        btn.innerHTML = `<span>${cat.icon} &nbsp; ${cat.label}</span>${cat.id === state.category ? "<span>✓</span>" : ""}`;
+        btn.addEventListener("click", () => {
+          state.category = cat.id;
+          document.getElementById("cat-picker-label").textContent = cat.label;
+          dd.classList.add("hidden");
+          renderWikiList();
+        });
+        dd.appendChild(btn);
+      }
+      const div = document.createElement("div");
+      div.className = "cat-divider";
+      dd.appendChild(div);
+      const settings = document.createElement("button");
+      settings.className = "cat-option";
+      settings.innerHTML = `<span>⚙ &nbsp; Wiki settings</span>`;
+      settings.addEventListener("click", () => dd.classList.add("hidden"));
+      dd.appendChild(settings);
+    }
+
+    document.getElementById("cat-picker-btn").addEventListener("click", () => {
+      document.getElementById("cat-dropdown").classList.toggle("hidden");
+    });
+    document.getElementById("grid-view-btn").addEventListener("click", () => {
+      state.viewMode = "grid";
+      document.getElementById("grid-view-btn").classList.add("active");
+      document.getElementById("list-view-btn").classList.remove("active");
+      renderWikiList();
+    });
+    document.getElementById("list-view-btn").addEventListener("click", () => {
+      state.viewMode = "list";
+      document.getElementById("list-view-btn").classList.add("active");
+      document.getElementById("grid-view-btn").classList.remove("active");
+      renderWikiList();
+    });
+    document.getElementById("wiki-search").addEventListener("input", (e) => {
+      state.search = e.target.value.trim().toLowerCase();
+      renderWikiList();
+    });
+
+    async function renderWikiList() {
+      const container = document.getElementById("wiki-content");
+      container.innerHTML = "";
+
+      const items = (await dbAll(STORE)).filter(it => {
+        if ((it.category || "history") !== state.category) return false;
+        if (!state.search) return true;
+        const hay = [it.title, it.refinement, it.summary, it.aliases, (it.tags || []).join(" "), JSON.stringify(it.attributes || [])].join(" ").toLowerCase();
+        return hay.includes(state.search);
+      });
+
+      const grid = document.createElement("div");
+      grid.className = "wiki-grid";
+      container.appendChild(grid);
+
+      // New note card
+      const newCard = document.createElement("button");
+      newCard.className = "wiki-card new-card";
+      newCard.textContent = "+ New Note";
+      newCard.addEventListener("click", () => openEntryEditor(null));
+      grid.appendChild(newCard);
+
+      for (const it of items) {
+        const card = document.createElement("button");
+        card.className = "wiki-card";
+        card.addEventListener("click", () => openEntryEditor(it));
+        let html = "";
+        if (it.image) html += `<div class="wiki-card-thumb" style="background-image:url('${it.image}')"></div>`;
+        html += `<div class="wiki-card-title">${esc(it.title || "Untitled")}</div>`;
+        if (it.refinement) html += `<div class="wiki-card-refine">${esc(it.refinement)}</div>`;
+        card.innerHTML = html;
+        grid.appendChild(card);
+      }
+    }
+
+    function blankEntry() {
+      return {
+        id: uid(),
+        category: state.category,
+        title: "",
+        refinement: "",
+        group: "NO GROUP",
+        tags: [],
+        aliases: [],
+        attributes: [],
+        summary: "",
+        image: "",
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
+    }
+
+    function openEntryEditor(item) {
+      const isNew = !item;
+      state.editing = item ? JSON.parse(JSON.stringify(item)) : blankEntry();
+      state.reading = false;
+      document.getElementById("entry-screen").classList.remove("hidden");
+      renderEntryScreen();
+    }
+
+    function renderEntryScreen() {
+      const item = state.editing;
+      const topbar = document.getElementById("entry-topbar");
+      const body = document.getElementById("entry-body");
+      const reading = state.reading;
+
+      topbar.innerHTML = "";
+      if (!reading) {
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "pill-icon-btn primary";
+        saveBtn.textContent = "💾";
+        saveBtn.title = "Save";
+        saveBtn.addEventListener("click", saveEntry);
+        topbar.appendChild(saveBtn);
+      } else {
+        const editBtn = document.createElement("button");
+        editBtn.className = "pill-icon-btn primary";
+        editBtn.textContent = "✎";
+        editBtn.title = "Edit";
+        editBtn.addEventListener("click", () => { state.reading = false; renderEntryScreen(); });
+        topbar.appendChild(editBtn);
+      }
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "pill-icon-btn";
+      closeBtn.textContent = "✕";
+      closeBtn.addEventListener("click", closeEntryScreen);
+      topbar.appendChild(closeBtn);
+
+      body.innerHTML = "";
+
+      // Image
+      const frame = document.createElement("div");
+      frame.className = "entry-image-frame";
+      const preview = document.createElement("div");
+      preview.className = "entry-image-preview";
+      if (item.image) preview.style.backgroundImage = `url("${item.image}")`;
+      frame.appendChild(preview);
+      if (!reading) {
+        frame.style.cursor = "pointer";
+        const fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.accept = "image/*";
+        fileInput.hidden = true;
+        fileInput.addEventListener("change", () => {
+          const f = fileInput.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            item.image = r.result;
+            preview.style.backgroundImage = `url("${item.image}")`;
+          };
+          r.readAsDataURL(f);
+        });
+        frame.addEventListener("click", () => fileInput.click());
+        frame.appendChild(fileInput);
+      }
+      body.appendChild(frame);
+
+      // Identification
+      const idKicker = document.createElement("div");
+      idKicker.className = "section-kicker";
+      idKicker.textContent = "IDENTIFICATION";
+      body.appendChild(idKicker);
+
+      if (reading) {
+        const h = document.createElement("h2");
+        h.className = "entry-title-view";
+        h.textContent = item.title || "Untitled";
+        body.appendChild(h);
+      } else {
+        const titleInput = document.createElement("input");
+        titleInput.className = "entry-title-input";
+        titleInput.value = item.title || "";
+        titleInput.placeholder = "Title…";
+        titleInput.addEventListener("input", () => { item.title = titleInput.value; });
+        body.appendChild(titleInput);
+      }
+
+      // Category
+      const catField = document.createElement("div");
+      catField.className = "meta-field";
+      catField.innerHTML = `<div class="meta-label">CATEGORY</div>`;
+      if (reading) {
+        const val = document.createElement("div");
+        const cat = CATEGORIES.find(c => c.id === item.category);
+        val.textContent = cat ? `${cat.icon} ${cat.label}` : item.category;
+        val.style.color = "var(--accent)";
+        val.style.fontWeight = "700";
+        catField.appendChild(val);
+      } else {
+        const sel = document.createElement("select");
+        sel.className = "meta-select";
+        for (const c of CATEGORIES) {
+          const o = document.createElement("option");
+          o.value = c.id;
+          o.textContent = `${c.icon} ${c.label}`;
+          if (c.id === item.category) o.selected = true;
+          sel.appendChild(o);
+        }
+        sel.addEventListener("change", () => { item.category = sel.value; renderEntryScreen(); });
+        catField.appendChild(sel);
+      }
+      body.appendChild(catField);
+
+      // Refinement
+      const refineField = document.createElement("div");
+      refineField.className = "meta-field";
+      refineField.innerHTML = `<div class="meta-label">REFINEMENT</div>`;
+      const catDef = CATEGORIES.find(c => c.id === item.category) || CATEGORIES[0];
+      if (reading) {
+        const val = document.createElement("div");
+        val.textContent = item.refinement || "—";
+        val.style.textTransform = "uppercase";
+        val.style.fontWeight = "700";
+        refineField.appendChild(val);
+      } else {
+        const sel = document.createElement("select");
+        sel.className = "meta-select";
+        const blank = document.createElement("option");
+        blank.value = "";
+        blank.textContent = "SELECT TYPE";
+        sel.appendChild(blank);
+        for (const r of catDef.refinements) {
+          const o = document.createElement("option");
+          o.value = r;
+          o.textContent = r.toUpperCase();
+          if (r === item.refinement) o.selected = true;
+          sel.appendChild(o);
+        }
+        sel.addEventListener("change", () => { item.refinement = sel.value; });
+        refineField.appendChild(sel);
+      }
+      body.appendChild(refineField);
+
+      // Group
+      const groupField = document.createElement("div");
+      groupField.className = "meta-field";
+      groupField.innerHTML = `<div class="meta-label">GROUP</div>`;
+      if (reading) {
+        const val = document.createElement("div");
+        val.textContent = item.group || "NO GROUP";
+        val.style.textTransform = "uppercase";
+        groupField.appendChild(val);
+      } else {
+        const inp = document.createElement("input");
+        inp.className = "meta-select";
+        inp.value = item.group || "NO GROUP";
+        inp.addEventListener("input", () => { item.group = inp.value; });
+        groupField.appendChild(inp);
+      }
+      body.appendChild(groupField);
+
+      // Tags
+      body.appendChild(buildInlineList("Tags:", item.tags || [], (next) => { item.tags = next; }, reading));
+      // Aliases
+      body.appendChild(buildInlineList("Aliases:", item.aliases || [], (next) => { item.aliases = next; }, reading));
+
+      // Attributes header
+      const attrsHeader = document.createElement("div");
+      attrsHeader.className = "attrs-header";
+      attrsHeader.innerHTML = `<div class="section-kicker" style="margin:0">ATTRIBUTES</div>`;
+      if (!reading) {
+        const trash = document.createElement("button");
+        trash.className = "trash-btn";
+        trash.textContent = "🗑";
+        trash.addEventListener("click", () => { item.attributes = []; renderEntryScreen(); });
+        attrsHeader.appendChild(trash);
+      }
+      body.appendChild(attrsHeader);
+
+      // Attributes list
+      const attrs = Array.isArray(item.attributes) ? item.attributes : [];
+      if (attrs.length) {
+        for (let i = 0; i < attrs.length; i++) {
+          body.appendChild(buildAttrRow(item, attrs[i], i, reading));
+        }
+      } else if (reading) {
+        const p = document.createElement("div");
+        p.style.color = "var(--muted)";
+        p.style.fontStyle = "italic";
+        p.textContent = "No attributes.";
+        body.appendChild(p);
+      }
+
+      if (!reading) {
+        const addBar = document.createElement("div");
+        addBar.className = "add-attr-bar";
+        const addAttr = document.createElement("button");
+        addAttr.className = "add-attr-btn";
+        addAttr.textContent = "+ ADD ATTRIBUTE";
+        addAttr.addEventListener("click", () => {
+          const modal = document.getElementById("name-modal");
+          const input = document.getElementById("new-attr-name");
+          input.value = "";
+          modal.classList.remove("hidden");
+          const confirm = document.getElementById("new-attr-confirm");
+          const cancel = document.getElementById("new-attr-cancel");
+          const cleanup = () => { modal.classList.add("hidden"); confirm.onclick = null; cancel.onclick = null; };
+          cancel.onclick = cleanup;
+          confirm.onclick = () => {
+            const name = input.value.trim().toUpperCase();
+            if (name) {
+              item.attributes.push({ id: uid(), name, type: "text", value: "", items: [] });
+              renderEntryScreen();
+            }
+            cleanup();
+          };
+        });
+        const addTag = document.createElement("button");
+        addTag.className = "add-attr-btn";
+        addTag.textContent = "+ TAG";
+        addTag.addEventListener("click", () => {
+          const name = prompt("Tag attribute name (e.g. RESOURCES / POWER):");
+          if (!name) return;
+          item.attributes.push({ id: uid(), name: name.trim().toUpperCase(), type: "tags", value: "", items: [] });
+          renderEntryScreen();
+        });
+        addBar.appendChild(addAttr);
+        addBar.appendChild(addTag);
+        body.appendChild(addBar);
+      }
+
+      // Summary
+      const sumKicker = document.createElement("div");
+      sumKicker.className = "section-kicker";
+      sumKicker.textContent = "SUMMARY";
+      body.appendChild(sumKicker);
+
+      if (reading) {
+        const div = document.createElement("div");
+        div.className = "summary-rendered";
+        div.innerHTML = md(item.summary || "");
+        body.appendChild(div);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.className = "summary-body";
+        ta.value = item.summary || "";
+        ta.placeholder = "Write your summary…";
+        ta.addEventListener("input", () => { item.summary = ta.value; });
+        body.appendChild(ta);
+      }
+    }
+
+    function buildInlineList(labelText, values, onChange, reading) {
+      const row = document.createElement("div");
+      row.className = "inline-tag-row";
+
+      const lbl = document.createElement("span");
+      lbl.className = "inline-tag-label";
+      lbl.textContent = labelText;
+      row.appendChild(lbl);
+
+      values.forEach((v, idx) => {
+        const pill = document.createElement("span");
+        pill.className = "tag-pill";
+        pill.textContent = v;
+        if (!reading) {
+          pill.title = "Tap to remove";
+          pill.addEventListener("click", () => {
+            const next = values.slice();
+            next.splice(idx, 1);
+            onChange(next);
+            renderEntryScreen();
+          });
+        }
+        row.appendChild(pill);
+      });
+
+      if (!reading) {
+        const inp = document.createElement("input");
+        inp.className = "inline-tag-input";
+        inp.placeholder = "+ Add " + labelText.replace(":", "").toLowerCase() + "…";
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && inp.value.trim()) {
+            e.preventDefault();
+            const next = values.concat(inp.value.trim());
+            onChange(next);
+            renderEntryScreen();
+          }
+        });
+        row.appendChild(inp);
+      }
+
+      return row;
+    }
+
+    function buildAttrRow(item, attr, index, reading) {
+      const row = document.createElement("div");
+      row.className = "attr-row";
+
+      const top = document.createElement("div");
+      top.className = "attr-top";
+      const nameInput = document.createElement("input");
+      nameInput.className = "attr-name-input";
+      nameInput.value = attr.name || "";
+      if (!reading) {
+        nameInput.addEventListener("input", () => { attr.name = nameInput.value; });
+      } else {
+        nameInput.readOnly = true;
+      }
+      top.appendChild(nameInput);
+
+      if (!reading) {
+        const controls = document.createElement("div");
+        controls.className = "attr-controls";
+
+        if (attr.type === "text") {
+          const toChips = document.createElement("button");
+          toChips.textContent = "☷";
+          toChips.title = "Convert to tags";
+          toChips.addEventListener("click", () => {
+            attr.type = "tags";
+            attr.items = attr.value ? attr.value.split(",").map(s => s.trim()).filter(Boolean) : [];
+            attr.value = "";
+            renderEntryScreen();
+          });
+          controls.appendChild(toChips);
+        } else {
+          const toText = document.createElement("button");
+          toText.textContent = "≡";
+          toText.title = "Convert to text";
+          toText.addEventListener("click", () => {
+            attr.type = "text";
+            attr.value = (attr.items || []).join(", ");
+            attr.items = [];
+            renderEntryScreen();
+          });
+          controls.appendChild(toText);
+        }
+
+        const moveUp = document.createElement("button");
+        moveUp.textContent = "↑";
+        moveUp.addEventListener("click", () => {
+          if (index > 0) {
+            const arr = item.attributes;
+            [arr[index - 1], arr[index]] = [arr[index], arr[index - 1]];
+            renderEntryScreen();
+          }
+        });
+        controls.appendChild(moveUp);
+
+        const del = document.createElement("button");
+        del.textContent = "✕";
+        del.addEventListener("click", () => {
+          item.attributes.splice(index, 1);
+          renderEntryScreen();
+        });
+        controls.appendChild(del);
+
+        top.appendChild(controls);
+      }
+      row.appendChild(top);
+
+      if (reading) {
+        if (attr.type === "tags") {
+          const wrap = document.createElement("div");
+          wrap.className = "attr-chips-wrap";
+          for (const t of (attr.items || [])) {
+            const c = document.createElement("span");
+            c.className = "attr-chip";
+            c.textContent = t;
+            wrap.appendChild(c);
+          }
+          row.appendChild(wrap);
+        } else {
+          const div = document.createElement("div");
+          div.style.fontFamily = "Georgia, serif";
+          div.style.fontStyle = "italic";
+          div.style.fontSize = "1.02rem";
+          div.style.whiteSpace = "pre-wrap";
+          div.textContent = attr.value || "";
+          row.appendChild(div);
+        }
+      } else {
+        if (attr.type === "tags") {
+          const wrap = document.createElement("div");
+          wrap.className = "attr-chips-wrap";
+          (attr.items || []).forEach((t, i) => {
+            const chip = document.createElement("span");
+            chip.className = "attr-chip";
+            chip.textContent = t;
+            chip.title = "Tap to remove";
+            chip.addEventListener("click", () => {
+              attr.items.splice(i, 1);
+              renderEntryScreen();
+            });
+            wrap.appendChild(chip);
+          });
+          const add = document.createElement("button");
+          add.className = "attr-add-chip";
+          add.textContent = "+ Add Tag…";
+          add.addEventListener("click", () => {
+            const val = prompt("Add tag:");
+            if (val && val.trim()) {
+              attr.items = attr.items || [];
+              attr.items.push(val.trim());
+              renderEntryScreen();
+            }
+          });
+          wrap.appendChild(add);
+          row.appendChild(wrap);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.className = "attr-value-input";
+          ta.rows = 1;
+          ta.value = attr.value || "";
+          ta.addEventListener("input", () => {
+            attr.value = ta.value;
+            ta.style.height = "auto";
+            ta.style.height = ta.scrollHeight + "px";
+          });
+          row.appendChild(ta);
+        }
+      }
+
+      return row;
+    }
+
+    async function saveEntry() {
+      const item = state.editing;
+      if (!item.title || !item.title.trim()) {
+        alert("Please enter a title.");
+        return;
+      }
+      item.updatedAt = Date.now();
+      await dbPut(STORE, item);
+      state.category = item.category || state.category;
+      document.getElementById("cat-picker-label").textContent =
+        (CATEGORIES.find(c => c.id === state.category) || CATEGORIES[0]).label;
+      state.reading = true;
+      renderEntryScreen();
+      renderWikiList();
+    }
+
+    function closeEntryScreen() {
+      state.editing = null;
+      state.reading = false;
+      document.getElementById("entry-screen").classList.add("hidden");
+      renderWikiList();
+    }
+
+    document.getElementById("back-to-app").addEventListener("click", () => {
+      window.location.href = "./index.html";
+    });
+
+    document.querySelectorAll(".bottom-pill button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const go = btn.dataset.go;
+        if (go === "wiki") return;
+        if (go === "home" || go === "characters" || go === "timeline") {
+          window.location.href = "./index.html";
+        }
+      });
+    });
+
+    renderCategoryDropdown();
+    renderWikiList();
+  </script>
+</body>
+</html>
