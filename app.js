@@ -1,4 +1,4 @@
-// ---------- IndexedDB ----------
+// ---------- IndexedDB (LOCKED — DO NOT CHANGE) ----------
 const DB_NAME = "quill_compass_v2";
 const DB_VERSION = 2;
 
@@ -73,13 +73,45 @@ const SCHEMAS = {
   characters: [
     { name: "name", label: "Name", type: "text", required: true },
     { name: "role", label: "Role", type: "text", placeholder: "Protagonist, Antagonist, Ally…" },
-    { name: "age", label: "Age (or birth year if you prefer)", type: "text" },
-    { name: "tags", label: "Tags (comma separated)", type: "text", placeholder: "e.g. brave, secretive" },
-    { name: "worldId", label: "Home World Entry", type: "world-select" },
-    { name: "motivation", label: "Motivation", type: "textarea" },
-    { name: "backstory", label: "Backstory", type: "textarea" },
-    { name: "relationships", label: "Relationships", type: "relationships" },
     { name: "image", label: "Portrait", type: "image" },
+
+    { name: "age", label: "Age", type: "text" },
+    { name: "gender", label: "Gender", type: "text" },
+    { name: "birth", label: "Birth", type: "text" },
+    { name: "species", label: "Species", type: "text" },
+    { name: "country", label: "Country", type: "text" },
+    { name: "language", label: "Language", type: "textarea" },
+
+    { name: "backstory", label: "Backstory", type: "textarea" },
+    { name: "goal", label: "Goal", type: "textarea" },
+    { name: "trauma", label: "Trauma", type: "textarea" },
+    { name: "obsession", label: "Obsession", type: "textarea" },
+
+    { name: "mbti", label: "MBTI", type: "text" },
+    { name: "traits", label: "Traits", type: "tags" },
+    { name: "strengths", label: "Strengths", type: "tags" },
+    { name: "weaknesses", label: "Weaknesses", type: "tags" },
+
+    { name: "archetype", label: "Archetype", type: "textarea" },
+    { name: "conflict", label: "Conflict", type: "textarea" },
+    { name: "motivation", label: "Motivation", type: "textarea" },
+
+    { name: "height", label: "Height", type: "text" },
+    { name: "weight", label: "Weight", type: "text" },
+    { name: "build", label: "Build", type: "text" },
+    { name: "eyeColor", label: "Eye Colour", type: "textarea" },
+    { name: "hairColor", label: "Hair Colour", type: "textarea" },
+    { name: "clothing", label: "Clothing", type: "textarea" },
+    { name: "expression", label: "Expression", type: "textarea" },
+    { name: "posture", label: "Posture", type: "textarea" },
+    { name: "tics", label: "Tics", type: "textarea" },
+    { name: "voice", label: "Voice", type: "textarea" },
+    { name: "scent", label: "Scent", type: "textarea" },
+    { name: "aesthetic", label: "Aesthetic", type: "textarea" },
+
+    { name: "tags", label: "Tags (comma separated)", type: "text", placeholder: "e.g. hero, pov" },
+    { name: "worldId", label: "Home World Entry", type: "world-select" },
+    { name: "relationships", label: "Relationships", type: "relationships" },
   ],
   events: [
     { name: "title", label: "Title", type: "text", required: true },
@@ -129,11 +161,7 @@ const TEMPLATES = [
       backstory: "## Rise to power\n\n- Origin:\n- Grievance:\n- Method:",
     },
   },
-  {
-    label: "Ally / Supporting",
-    store: "characters",
-    seed: { role: "Ally", tags: "support" },
-  },
+  { label: "Ally / Supporting", store: "characters", seed: { role: "Ally", tags: "support" } },
   {
     label: "City",
     store: "worlds",
@@ -169,23 +197,15 @@ const TEMPLATES = [
       description: "## Prelude\n\n-\n\n## The battle\n\n-\n\n## Aftermath\n\n-",
     },
   },
-  {
-    label: "Prophecy",
-    store: "events",
-    seed: { tags: "prophecy", description: "> " },
-  },
-  {
-    label: "Blank note",
-    store: "notes",
-    seed: {},
-  },
+  { label: "Prophecy", store: "events", seed: { tags: "prophecy", description: "> " } },
+  { label: "Blank note", store: "notes", seed: {} },
 ];
 
 // ---------- State ----------
 const state = {
   view: "worlds",
   search: "",
-  searchFilter: "all",     // all | worlds | characters | events | arcs | notes | favourites | images
+  searchFilter: "all",
   timelineWorld: "",
   collapsedGroups: new Set(),
   expandedCards: new Set(),
@@ -435,7 +455,6 @@ async function renderHome(container) {
   }
   container.appendChild(stats);
 
-  // Words by section
   const sectionHeader = document.createElement("h2");
   sectionHeader.textContent = "Words by section";
   sectionHeader.style.marginTop = "0.5rem";
@@ -507,13 +526,12 @@ async function renderGlobalSearch(container) {
 
   let groups = [
     { id: "worlds", label: "Worlds", store: "worlds", items: worlds.filter(w => match(w, ["name", "category", "summary", "details", "tags"])) },
-    { id: "characters", label: "Characters", store: "characters", items: chars.filter(c => match(c, ["name", "role", "motivation", "backstory", "tags"])) },
+    { id: "characters", label: "Characters", store: "characters", items: chars.filter(c => match(c, ["name", "role", "motivation", "backstory", "tags", "goal", "trauma", "obsession", "conflict", "mbti", "archetype", "country", "language"])) },
     { id: "events", label: "Events", store: "events", items: events.filter(e => match(e, ["title", "date", "description", "tags"])) },
     { id: "arcs", label: "Arcs", store: "arcs", items: arcs.filter(a => match(a, ["title", "summary", "tags"])) },
     { id: "notes", label: "Notes", store: "notes", items: notes.filter(n => match(n, ["title", "body", "tags"])) },
   ];
 
-  // Apply filter
   if (state.searchFilter === "favourites") {
     groups = groups.map(g => ({ ...g, items: g.items.filter(i => i.favourite) }));
   } else if (state.searchFilter === "images") {
@@ -569,7 +587,8 @@ function passesSearch(item) {
   const hay = [
     item.name, item.title, item.category, item.role,
     item.summary, item.details, item.motivation, item.backstory,
-    item.description, item.date, item.body, tagStr
+    item.description, item.date, item.body, tagStr,
+    item.goal, item.trauma, item.obsession, item.conflict, item.mbti, item.archetype
   ].filter(Boolean).join(" ").toLowerCase();
   return hay.includes(state.search);
 }
@@ -629,7 +648,6 @@ function renderEmpty(store) {
   return el;
 }
 
-// ---------- Card ----------
 function renderCard(store, item, siblings, idx, canReorder) {
   const card = document.createElement("div");
   card.className = "card";
@@ -905,7 +923,6 @@ async function renderTimelineItem(ev, chars) {
   head.appendChild(right);
   item.appendChild(head);
 
-  // Linked characters + ages
   if (!chars) chars = await dbGetAll("characters");
   const eventKey = parseFloat(ev.sortKey);
   const charChips = [];
@@ -914,15 +931,9 @@ async function renderTimelineItem(ev, chars) {
       const c = chars.find(x => x.id === id);
       if (!c) continue;
       let label = c.name || "(Untitled)";
-      // Age at event if both numbers available
       const ageVal = parseFloat(c.age);
       if (!isNaN(ageVal) && !isNaN(eventKey)) {
-        // If "age" looks like a birth year (negative or huge), calculate; otherwise treat age as age at "now" unknown.
-        // We'll compute if age is small (<200) treat as "current age" but only show if sortKey looks like a year.
-        if (ageVal > 0 && ageVal < 200 && Math.abs(eventKey) > 200) {
-          // Assume "age" is current age relative to "today" year 1000 — skip; too ambiguous
-        } else if (ageVal < 0 || ageVal > 200) {
-          // Treat as birth year
+        if (ageVal < 0 || ageVal > 200) {
           const atEvent = Math.round(eventKey - ageVal);
           if (atEvent >= 0 && atEvent < 200) label += ` (age ${atEvent})`;
         }
@@ -977,7 +988,7 @@ async function renderTimelineItem(ev, chars) {
   return item;
 }
 
-// ---------- Relationships graph (with two-way inversion) ----------
+// ---------- Relationships graph ----------
 async function renderRelationshipsGraph(container) {
   const chars = await dbGetAll("characters");
   if (chars.length === 0) {
@@ -993,7 +1004,6 @@ async function renderRelationshipsGraph(container) {
     const rels = Array.isArray(c.relationships) ? c.relationships : [];
     for (const r of rels) {
       if (!r || !r.targetId || !byId.has(r.targetId)) continue;
-      // Draw once per undirected pair, preferring the labelled direction
       const key = [c.id, r.targetId].sort().join("|") + "|" + (r.type || "");
       if (seen.has(key)) continue;
       seen.add(key);
@@ -1077,7 +1087,6 @@ async function renderRelationshipsGraph(container) {
 
   wrap.appendChild(svg);
 
-  // Human-readable list (with reverse relations shown)
   const listWrap = document.createElement("div");
   listWrap.style.marginTop = "1rem";
   const h = document.createElement("h2");
@@ -1116,7 +1125,6 @@ async function renderManuscript(container) {
   toolbar.style.display = "flex";
   toolbar.style.gap = "0.5rem";
   toolbar.style.flexWrap = "wrap";
-  toolbar.innerHTML = "";
   const addPartBtn = document.createElement("button");
   addPartBtn.className = "btn primary";
   addPartBtn.textContent = "+ New Part / Act";
@@ -1144,7 +1152,6 @@ async function renderManuscript(container) {
     return;
   }
 
-  // Group into parts by partTitle (keep order of first appearance)
   const partsMap = new Map();
   const sorted = [...chapters].sort((a, b) => (a.order || 0) - (b.order || 0));
   for (const ch of sorted) {
@@ -1262,7 +1269,6 @@ async function openManuscriptEditor(chapter) {
   overlay.className = "ms-editor";
   overlay.id = "ms-editor-overlay";
 
-  // Head
   const head = document.createElement("div");
   head.className = "ms-editor-head";
 
@@ -1307,7 +1313,6 @@ async function openManuscriptEditor(chapter) {
   head.appendChild(tools);
   overlay.appendChild(head);
 
-  // Body
   const body = document.createElement("div");
   body.className = "ms-editor-body";
   const textarea = document.createElement("textarea");
@@ -1316,7 +1321,6 @@ async function openManuscriptEditor(chapter) {
   body.appendChild(textarea);
   overlay.appendChild(body);
 
-  // Character picker dropdown
   const picker = document.createElement("div");
   picker.className = "ms-char-picker hidden";
   picker.id = "ms-char-picker";
@@ -1341,7 +1345,6 @@ async function openManuscriptEditor(chapter) {
         textarea.focus();
         textarea.selectionStart = textarea.selectionEnd = start + insert.length;
 
-        // Track characterIds on the chapter
         const ids = new Set(chapter.characterIds || []);
         ids.add(c.id);
         chapter.characterIds = [...ids];
@@ -1353,7 +1356,6 @@ async function openManuscriptEditor(chapter) {
   }
   overlay.appendChild(picker);
 
-  // Status bar
   const status = document.createElement("div");
   status.className = "ms-editor-status";
   const wcEl = document.createElement("span");
@@ -1370,7 +1372,6 @@ async function openManuscriptEditor(chapter) {
   textarea.addEventListener("input", updateStatus);
   updateStatus();
 
-  // Auto-save every 4 seconds after edits
   let saveTimer = null;
   const scheduleAutosave = () => {
     clearTimeout(saveTimer);
@@ -1393,7 +1394,6 @@ async function saveManuscript(chapter, title, body) {
     updatedAt: Date.now(),
   };
   await dbPut("manuscript", updated);
-  // Keep the reference in sync if someone keeps typing
   if (activeMsEditor && activeMsEditor.id === updated.id) {
     activeMsEditor = updated;
   }
@@ -1489,6 +1489,60 @@ async function buildFormFields(store) {
     }
     if (field.type === "image") {
       fieldsEl.appendChild(buildImagePicker(field));
+      continue;
+    }
+
+    if (field.type === "tags") {
+      const wrapper = document.createElement("div");
+      wrapper.className = "field";
+      const label = document.createElement("label");
+      label.textContent = field.label;
+      wrapper.appendChild(label);
+
+      const chipBox = document.createElement("div");
+      chipBox.className = "chip-select";
+      chipBox.dataset.tagsField = field.name;
+
+      const inputRow = document.createElement("div");
+      inputRow.style.display = "flex";
+      inputRow.style.gap = "0.4rem";
+      inputRow.style.marginTop = "0.4rem";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = "+ Add tag…";
+      input.style.flex = "1";
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn";
+      addBtn.textContent = "Add";
+
+      const addTag = () => {
+        const val = input.value.trim();
+        if (!val) return;
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip selected";
+        chip.textContent = val;
+        chip.addEventListener("click", () => chip.remove());
+        chipBox.appendChild(chip);
+        input.value = "";
+      };
+
+      addBtn.addEventListener("click", addTag);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addTag();
+        }
+      });
+
+      inputRow.appendChild(input);
+      inputRow.appendChild(addBtn);
+      wrapper.appendChild(chipBox);
+      wrapper.appendChild(inputRow);
+      fieldsEl.appendChild(wrapper);
       continue;
     }
 
@@ -1744,7 +1798,7 @@ async function openModal(store, item = null) {
 
   if (item) {
     for (const field of SCHEMAS[store]) {
-      if (["world-select", "character-multi", "world-multi", "event-multi", "relationships", "image"].includes(field.type)) continue;
+      if (["world-select", "character-multi", "world-multi", "event-multi", "relationships", "image", "tags"].includes(field.type)) continue;
       const el = document.getElementById(`field-${field.name}`);
       if (!el) continue;
       el.value = field.name === "tags" ? parseTags(item.tags).join(", ") : (item[field.name] || "");
@@ -1763,6 +1817,20 @@ async function openModal(store, item = null) {
       box.querySelectorAll(".chip").forEach(chip => {
         if (selected.has(chip.dataset.refId)) chip.classList.add("selected");
       });
+    }
+    if (field.type === "tags" && item) {
+      const box = document.querySelector(`[data-tags-field="${field.name}"]`);
+      if (!box) continue;
+      box.innerHTML = "";
+      const list = Array.isArray(item[field.name]) ? item[field.name] : parseTags(item[field.name]);
+      for (const t of list) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip selected";
+        chip.textContent = t;
+        chip.addEventListener("click", () => chip.remove());
+        box.appendChild(chip);
+      }
     }
     if (field.type === "relationships" && item) {
       const allFields = document.querySelectorAll("#form-fields > .field");
@@ -1797,7 +1865,6 @@ function closeModal() {
 document.getElementById("modal-close").addEventListener("click", closeModal);
 document.getElementById("cancel-btn").addEventListener("click", closeModal);
 
-// ---------- Auto-save drafts for standard modals ----------
 let draftTimer = null;
 function scheduleDraftSave() {
   clearTimeout(draftTimer);
@@ -1807,7 +1874,7 @@ function scheduleDraftSave() {
     if (!existing) return;
     const data = { ...existing, updatedAt: Date.now() };
     for (const field of SCHEMAS[currentStore]) {
-      if (["world-select", "character-multi", "world-multi", "event-multi", "relationships", "image"].includes(field.type)) continue;
+      if (["world-select", "character-multi", "world-multi", "event-multi", "relationships", "image", "tags"].includes(field.type)) continue;
       const el = document.getElementById(`field-${field.name}`);
       if (!el) continue;
       const val = el.value.trim();
@@ -1818,7 +1885,6 @@ function scheduleDraftSave() {
 }
 document.getElementById("modal-form").addEventListener("input", scheduleDraftSave);
 
-// ---------- Form submit ----------
 document.getElementById("modal-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const existing = editingId
@@ -1834,7 +1900,7 @@ document.getElementById("modal-form").addEventListener("submit", async (e) => {
   };
 
   for (const field of SCHEMAS[currentStore]) {
-    if (["world-select", "character-multi", "world-multi", "event-multi", "relationships", "image"].includes(field.type)) continue;
+    if (["world-select", "character-multi", "world-multi", "event-multi", "relationships", "image", "tags"].includes(field.type)) continue;
     const el = document.getElementById(`field-${field.name}`);
     if (!el) continue;
     const val = el.value.trim();
@@ -1850,6 +1916,12 @@ document.getElementById("modal-form").addEventListener("submit", async (e) => {
       const box = document.querySelector(`[data-multi-field="${field.name}"]`);
       data[field.name] = box
         ? [...box.querySelectorAll(".chip.selected")].map(c => c.dataset.refId)
+        : [];
+    }
+    if (field.type === "tags") {
+      const box = document.querySelector(`[data-tags-field="${field.name}"]`);
+      data[field.name] = box
+        ? [...box.querySelectorAll(".chip")].map(c => c.textContent)
         : [];
     }
     if (field.type === "relationships") {
@@ -1884,7 +1956,6 @@ document.getElementById("modal-form").addEventListener("submit", async (e) => {
 
   await dbPut(currentStore, data);
 
-  // Two-way relationship: for each new relation, add the inverse on the target if not present
   if (currentStore === "characters" && Array.isArray(data.relationships)) {
     const chars = await dbGetAll("characters");
     for (const rel of data.relationships) {
@@ -1908,7 +1979,6 @@ document.getElementById("modal-form").addEventListener("submit", async (e) => {
   toast("Saved");
 });
 
-// ---------- Add / Templates / Quick capture / Prompt ----------
 document.getElementById("add-btn").addEventListener("click", () => {
   const map = {
     worlds: "worlds", characters: "characters", events: "events",
@@ -1956,7 +2026,6 @@ async function createFromTemplate(t) {
   openModal(t.store, draft);
 }
 
-// Quick capture
 document.getElementById("fab").addEventListener("click", () => openQuickModal());
 document.getElementById("quick-close").addEventListener("click", () => {
   document.getElementById("quick-modal").classList.add("hidden");
@@ -1989,7 +2058,6 @@ function openQuickModal() {
   document.getElementById("quick-modal").classList.remove("hidden");
 }
 
-// Prompt
 document.getElementById("prompt-btn").addEventListener("click", () => openPromptModal());
 document.getElementById("prompt-close").addEventListener("click", () => {
   document.getElementById("prompt-modal").classList.add("hidden");
@@ -2028,7 +2096,6 @@ async function openPromptModal() {
   document.getElementById("prompt-modal").classList.remove("hidden");
 }
 
-// ---------- Export / Import ----------
 document.getElementById("export-btn").addEventListener("click", async () => {
   const [worlds, characters, events, arcs, notes, manuscript] = await Promise.all([
     dbGetAll("worlds"), dbGetAll("characters"), dbGetAll("events"),
@@ -2081,10 +2148,8 @@ document.getElementById("import-file").addEventListener("change", async (e) => {
   }
 });
 
-// ---------- Service worker ----------
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
 }
 
-// ---------- Boot ----------
 renderView();
