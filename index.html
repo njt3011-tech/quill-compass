@@ -206,12 +206,12 @@
   </div>
 
   <div id="template-modal" class="modal hidden">
-    <div class="modal-content" style="width:min(520px,100%)">
+    <div class="modal-content" style="width:min(560px,100%)">
       <div class="modal-header">
         <h3>New from template</h3>
         <button id="template-close" class="icon-btn">✕</button>
       </div>
-      <div id="template-list" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.6rem"></div>
+      <div id="template-list" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.6rem;max-height:70vh;overflow-y:auto"></div>
     </div>
   </div>
 
@@ -506,15 +506,72 @@
     };
 
     const TEMPLATES = [
-      { label: "Protagonist", store: "characters", seed: { role: "Protagonist", tags: "hero, pov", motivation: "**What do they want?**\n\n- Surface goal:\n- Deep need:\n- What they fear:", backstory: "## Before the story\n\n- Home:\n- Defining wound:\n- Turning point:" } },
-      { label: "Antagonist", store: "characters", seed: { role: "Antagonist", tags: "villain", motivation: "**What do they want?**\n\n- Goal:\n- Why they think they're right:\n- What they'd never do:", backstory: "## Rise to power\n\n- Origin:\n- Grievance:\n- Method:" } },
-      { label: "Ally / Supporting", store: "characters", seed: { role: "Ally", tags: "support" } },
-      { label: "City", store: "worlds", seed: { category: "Location", summary: "**Population:**\n**Ruler:**\n**Known for:**", details: "## Sights\n\n-\n\n## Districts\n\n-\n\n## Rumours\n\n-" } },
-      { label: "Region", store: "worlds", seed: { category: "Location", summary: "**Terrain:**\n**Climate:**\n**Peoples:**", details: "## Landmarks\n\n-\n\n## History\n\n-" } },
-      { label: "Faction", store: "worlds", seed: { category: "Organisation", summary: "**Leader:**\n**Creed:**\n**Seat of power:**", details: "## Goals\n\n-\n\n## Allies & enemies\n\n-\n\n## Secrets\n\n-" } },
-      { label: "Battle / Event", store: "events", seed: { tags: "battle", description: "## Prelude\n\n-\n\n## The battle\n\n-\n\n## Aftermath\n\n-" } },
-      { label: "Prophecy", store: "events", seed: { tags: "prophecy", description: "> " } },
-      { label: "Blank note", store: "notes", seed: {} },
+      // World-Building templates
+      { label: "World Overview", store: "worlds", seed: { category: "World Overview", genre: "", setting: "", atmosphere: "", premise: "", theme: "", tagline: "", perspective: "", worldRelationship: "", principles: "", natureOfReality: "", memoryIdentity: "", structure: "", historicalMystery: "", presentConflict: "", canon: "Provisional" } },
+      { label: "Cosmology", store: "worlds", seed: { category: "Cosmology", canon: "Provisional" } },
+      { label: "Era", store: "worlds", seed: { category: "Era", canon: "Provisional" } },
+      { label: "Historical Event (world)", store: "worlds", seed: { category: "Historical Event", canon: "Provisional" } },
+      { label: "Civilisation", store: "worlds", seed: { category: "Civilisation", canon: "Provisional" } },
+      { label: "Magic System", store: "worlds", seed: { category: "Magic System", canon: "Provisional" } },
+      { label: "Keeper House", store: "worlds", seed: { category: "Keeper House", canon: "Provisional" } },
+      { label: "Language", store: "worlds", seed: { category: "Language", canon: "Provisional" } },
+      { label: "Technology / Everyday Life", store: "worlds", seed: { category: "Technology / Everyday Life", canon: "Provisional" } },
+      { label: "Plot / Mystery", store: "worlds", seed: { category: "Plot / Mystery", canon: "Provisional" } },
+      { label: "World Lore", store: "worlds", seed: { category: "Lore", canon: "Provisional" } },
+
+      // Character templates
+      { label: "Protagonist", store: "characters", seed: { role: "Protagonist", tags: "hero, pov", motivation: "**What do they want?**\n\n- Surface goal:\n- Deep need:\n- What they fear:", backstory: "## Before the story\n\n- Home:\n- Defining wound:\n- Turning point:", canon: "Provisional" } },
+      { label: "Antagonist", store: "characters", seed: { role: "Antagonist", tags: "villain", motivation: "**What do they want?**\n\n- Goal:\n- Why they think they're right:\n- What they'd never do:", backstory: "## Rise to power\n\n- Origin:\n- Grievance:\n- Method:", canon: "Provisional" } },
+      { label: "Ally / Supporting", store: "characters", seed: { role: "Ally", tags: "support", canon: "Provisional" } },
+      { label: "Mentor", store: "characters", seed: { role: "Mentor", tags: "mentor", canon: "Provisional" } },
+      { label: "Rival", store: "characters", seed: { role: "Rival", tags: "rival", canon: "Provisional" } },
+      { label: "Historical Figure", store: "characters", seed: { role: "Historical", tags: "historical", canon: "Provisional" } },
+      { label: "Minor Character", store: "characters", seed: { role: "Minor", canon: "Provisional" } },
+
+      // Location templates
+      { label: "City", store: "locations", seed: { world: "Waking World", condition: "Active", origin: "**Population:**\n**Ruler:**\n**Known for:**", architecture: "## Sights\n\n-\n\n## Districts\n\n-\n\n## Rumours\n\n-", canon: "Provisional" } },
+      { label: "Region", store: "locations", seed: { world: "Waking World", condition: "Active", origin: "**Terrain:**\n**Climate:**\n**Peoples:**", architecture: "## Landmarks\n\n-\n\n## History\n\n-", canon: "Provisional" } },
+      { label: "Buried World Location", store: "locations", seed: { world: "Buried World", condition: "Sealed", canon: "Provisional" } },
+      { label: "First Memory Location", store: "locations", seed: { world: "First Memory", condition: "Active", canon: "Provisional" } },
+      { label: "Ruin / Site", store: "locations", seed: { condition: "Lost", canon: "Provisional" } },
+
+      // Artefact templates
+      { label: "Artefact", store: "artefacts", seed: { canon: "Provisional" } },
+      { label: "Key / Relic", store: "artefacts", seed: { function: "", magicalProperties: "", limitations: "", cost: "", canon: "Provisional" } },
+      { label: "Book / Document", store: "artefacts", seed: { materials: "Paper / parchment", canon: "Provisional" } },
+
+      // Organisation templates
+      { label: "Faction", store: "organisations", seed: { purpose: "**Leader:**\n**Creed:**\n**Seat of power:**", objectives: "## Goals\n\n-\n\n## Allies & enemies\n\n-\n\n## Secrets\n\n-", canon: "Provisional" } },
+      { label: "Keeper Organisation", store: "organisations", seed: { purpose: "Keeper purpose", canon: "Provisional" } },
+      { label: "Cult / Order", store: "organisations", seed: { ideology: "", canon: "Provisional" } },
+      { label: "Guild / House", store: "organisations", seed: { structure: "", canon: "Provisional" } },
+      { label: "Ancient Civilisation", store: "organisations", seed: { history: "", firstMemoryRelation: "", canon: "Provisional" } },
+
+      // Lore templates
+      { label: "Lore — History", store: "lore", seed: { classification: "Public", reliability: "Partial", canon: "Provisional" } },
+      { label: "Lore — Legend / Prophecy", store: "lore", seed: { classification: "Public", reliability: "Uncertain", canon: "Provisional" } },
+      { label: "Lore — Secret / Suppressed", store: "lore", seed: { classification: "Hidden / suppressed", reliability: "Contradicted", canon: "Provisional" } },
+      { label: "Lore — Document", store: "lore", seed: { classification: "Keeper official", canon: "Provisional" } },
+
+      // Event templates
+      { label: "Battle / Event", store: "events", seed: { tags: "battle", description: "## Prelude\n\n-\n\n## The battle\n\n-\n\n## Aftermath\n\n-", canon: "Provisional" } },
+      { label: "Prophecy", store: "events", seed: { tags: "prophecy", description: "> ", canon: "Provisional" } },
+      { label: "Disaster / Catastrophe", store: "events", seed: { tags: "disaster", canon: "Provisional" } },
+      { label: "Discovery", store: "events", seed: { tags: "discovery", canon: "Provisional" } },
+      { label: "Founding", store: "events", seed: { tags: "founding", canon: "Provisional" } },
+      { label: "Present-Day Event", store: "events", seed: { era: "Present Day", canon: "Provisional" } },
+
+      // Arc templates
+      { label: "Main Plot Arc", store: "arcs", seed: { status: "Planned", canon: "Provisional" } },
+      { label: "Character Arc", store: "arcs", seed: { status: "Planned", canon: "Provisional" } },
+      { label: "Mystery Arc", store: "arcs", seed: { status: "Planned", canon: "Provisional" } },
+      { label: "Series Arc", store: "arcs", seed: { status: "Planned", canon: "Provisional" } },
+
+      // Note templates
+      { label: "Blank Note", store: "notes", seed: { canon: "Provisional" } },
+      { label: "Scene Idea", store: "notes", seed: { tags: "scene", canon: "Provisional" } },
+      { label: "Character Voice Note", store: "notes", seed: { tags: "voice", canon: "Provisional" } },
+      { label: "Continuity Note", store: "notes", seed: { tags: "continuity", canon: "Provisional" } },
     ];
 
     const WIKI_CATS = [
