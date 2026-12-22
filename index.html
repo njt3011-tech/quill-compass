@@ -113,6 +113,33 @@
     .link-btn { background:transparent; border:none; color:var(--brass); font-family:inherit; font-size:0.75rem; font-weight:bold; letter-spacing:0.8px; text-transform:uppercase; cursor:pointer; padding:0; }
     .summary-input { width:100%; min-height:180px; background:var(--paper-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.75rem; color:var(--ink); font-family:inherit; font-size:1.05rem; line-height:1.65; resize:vertical; }
     .summary-view { font-size:1.05rem; line-height:1.65; }
+
+    /* Timeline vertical rail */
+    .timeline { position:relative; padding-left:1.8rem; margin-top:0.5rem; }
+    .timeline::before {
+      content:""; position:absolute; left:0.45rem; top:0.4rem; bottom:0.4rem;
+      width:2px; background:var(--border);
+    }
+    .tl-item {
+      position:relative;
+      background:var(--paper-2); border:1px solid var(--border);
+      border-radius:var(--radius); padding:0.9rem 1rem;
+      margin-bottom:0.85rem; box-shadow:var(--shadow);
+    }
+    .tl-item::before {
+      content:""; position:absolute; left:-1.42rem; top:1.1rem;
+      width:12px; height:12px; border-radius:50%;
+      background:var(--brass); border:2px solid var(--paper);
+      box-shadow:0 0 0 2px var(--brass);
+    }
+    .tl-head { display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; }
+    .tl-head h4 { margin:0; font-size:1.02rem; }
+    .tl-date { font-size:0.78rem; color:var(--brass); font-weight:bold; white-space:nowrap; }
+    .tl-meta { display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.4rem; }
+    .tl-actions { display:flex; gap:0.4rem; margin-top:0.55rem; flex-wrap:wrap; }
+    .tl-actions .btn { padding:0.3rem 0.65rem; font-size:0.82rem; }
+    .tl-connector { display:flex; justify-content:space-between; align-items:center; gap:0.5rem; }
+
     @media (max-width:780px) {
       .layout { flex-direction:column; }
       .sidebar { width:100%; height:auto; flex-direction:row; align-items:center; padding:0.75rem 1rem; position:static; flex-wrap:wrap; gap:0.75rem; }
@@ -310,7 +337,7 @@
       events: [
         { name: "title", label: "Title", type: "text", required: true },
         { name: "date", label: "Date", type: "text" },
-        { name: "sortKey", label: "Sort key", type: "text" },
+        { name: "sortKey", label: "Sort key (number)", type: "text" },
         { name: "description", label: "Description", type: "textarea" },
         { name: "image", label: "Image", type: "image" },
       ],
@@ -419,9 +446,9 @@
         await renderGrid("characters", area);
       } else if (state.view === "events") {
         titleEl.textContent = "Timeline";
-        subEl.textContent = "Chronology of the tale.";
+        subEl.textContent = "Chronology of the tale, oldest to newest.";
         addLabel.textContent = "New Event";
-        await renderGrid("events", area);
+        await renderTimeline(area);
       } else if (state.view === "arcs") {
         titleEl.textContent = "Story Arcs";
         subEl.textContent = "Threads that weave the tale together.";
@@ -453,6 +480,118 @@
       }
     }
 
+    function makeCard(store, item, showView) {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const head = document.createElement("div");
+      head.className = "card-head";
+      const title = document.createElement("h3");
+      title.textContent = item.name || item.title || "(Untitled)";
+      if (showView) {
+        title.style.cursor = "pointer";
+        title.addEventListener("click", () => openCharacterView(item));
+      }
+      head.appendChild(title);
+
+      const star = document.createElement("button");
+      star.className = "star-btn" + (item.favourite ? " active" : "");
+      star.title = item.favourite ? "Unpin" : "Pin to Favourites";
+      star.textContent = "★";
+      star.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        item.favourite = !item.favourite;
+        await dbPut(store, item);
+        renderView();
+        toast(item.favourite ? "Pinned" : "Unpinned");
+      });
+      head.appendChild(star);
+      card.appendChild(head);
+
+      if (item.image) {
+        const img = document.createElement("div");
+        img.className = "card-image";
+        img.style.backgroundImage = `url("${item.image}")`;
+        if (showView) {
+          img.style.cursor = "pointer";
+          img.addEventListener("click", () => openCharacterView(item));
+        }
+        card.appendChild(img);
+      }
+
+      if (item.category) {
+        const row = document.createElement("div");
+        row.className = "tag-row";
+        const t = document.createElement("span");
+        t.className = "tag cat";
+        t.textContent = item.category;
+        row.appendChild(t);
+        card.appendChild(row);
+      }
+      if (store === "characters" && item.role) {
+        const row = document.createElement("div");
+        row.className = "tag-row";
+        const t = document.createElement("span");
+        t.className = "tag cat";
+        t.textContent = item.role;
+        row.appendChild(t);
+        card.appendChild(row);
+      }
+
+      const tagList = parseTags(item.tags);
+      if (tagList.length) {
+        const row = document.createElement("div");
+        row.className = "tag-row";
+        for (const tg of tagList) {
+          const s = document.createElement("span");
+          s.className = "tag";
+          s.textContent = tg;
+          row.appendChild(s);
+        }
+        card.appendChild(row);
+      }
+
+      const preview = item.summary || item.motivation || item.backstory || item.description || item.body || "";
+      if (preview) {
+        const p = document.createElement("div");
+        p.className = "md-body";
+        p.innerHTML = renderMarkdown(preview.slice(0, 160) + (preview.length > 160 ? "…" : ""));
+        card.appendChild(p);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      if (showView) {
+        const viewBtn = document.createElement("button");
+        viewBtn.className = "btn";
+        viewBtn.textContent = "View";
+        viewBtn.addEventListener("click", () => openCharacterView(item));
+        actions.appendChild(viewBtn);
+      }
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "btn";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => openModal(store, item));
+      actions.appendChild(editBtn);
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "btn danger";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", async () => {
+        if (confirm(`Delete "${item.name || item.title || "this entry"}"?`)) {
+          await dbDelete(store, item.id);
+          renderView();
+          toast("Deleted");
+        }
+      });
+      actions.appendChild(delBtn);
+
+      card.appendChild(actions);
+      return card;
+    }
+
     async function renderGrid(store, container) {
       const items = await dbGetAll(store);
       items.sort((a, b) => (a.name || a.title || "").localeCompare(b.name || b.title || ""));
@@ -468,117 +607,133 @@
         return;
       }
 
-      items.forEach(item => {
-        const card = document.createElement("div");
-        card.className = "card";
+      items.forEach(item => grid.appendChild(makeCard(store, item, store === "characters")));
+    }
+
+    async function renderTimeline(container) {
+      const items = (await dbGetAll("events")).filter(passesSearch);
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No events yet.";
+        container.appendChild(empty);
+        return;
+      }
+
+      items.sort((a, b) => {
+        const ka = parseFloat(a.sortKey);
+        const kb = parseFloat(b.sortKey);
+        const aHas = !isNaN(ka), bHas = !isNaN(kb);
+        if (aHas && bHas) return ka - kb;
+        if (aHas) return -1;
+        if (bHas) return 1;
+        const da = (a.date || "").localeCompare(b.date || "");
+        if (da !== 0) return da;
+        return (a.title || "").localeCompare(b.title || "");
+      });
+
+      const tl = document.createElement("div");
+      tl.className = "timeline";
+      container.appendChild(tl);
+
+      for (const ev of items) {
+        const item = document.createElement("div");
+        item.className = "tl-item";
 
         const head = document.createElement("div");
-        head.className = "card-head";
-        const title = document.createElement("h3");
-        title.textContent = item.name || item.title || "(Untitled)";
-        if (store === "characters") {
-          title.style.cursor = "pointer";
-          title.addEventListener("click", () => openCharacterView(item));
+        head.className = "tl-head";
+        const h4 = document.createElement("h4");
+        h4.textContent = ev.title || "(Untitled event)";
+        head.appendChild(h4);
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.alignItems = "center";
+        right.style.gap = "0.4rem";
+
+        if (ev.date) {
+          const date = document.createElement("span");
+          date.className = "tl-date";
+          date.textContent = ev.date;
+          right.appendChild(date);
         }
-        head.appendChild(title);
 
         const star = document.createElement("button");
-        star.className = "star-btn" + (item.favourite ? " active" : "");
-        star.title = item.favourite ? "Unpin" : "Pin to Favourites";
+        star.className = "star-btn" + (ev.favourite ? " active" : "");
         star.textContent = "★";
         star.addEventListener("click", async (e) => {
           e.stopPropagation();
-          item.favourite = !item.favourite;
-          await dbPut(store, item);
+          ev.favourite = !ev.favourite;
+          await dbPut("events", ev);
           renderView();
-          toast(item.favourite ? "Pinned" : "Unpinned");
+          toast(ev.favourite ? "Pinned" : "Unpinned");
         });
-        head.appendChild(star);
-        card.appendChild(head);
+        right.appendChild(star);
 
-        if (item.image) {
-          const img = document.createElement("div");
-          img.className = "card-image";
-          img.style.backgroundImage = `url("${item.image}")`;
-          if (store === "characters") {
-            img.style.cursor = "pointer";
-            img.addEventListener("click", () => openCharacterView(item));
-          }
-          card.appendChild(img);
-        }
+        head.appendChild(right);
+        item.appendChild(head);
 
-        if (item.category) {
-          const row = document.createElement("div");
-          row.className = "tag-row";
-          const t = document.createElement("span");
-          t.className = "tag cat";
-          t.textContent = item.category;
-          row.appendChild(t);
-          card.appendChild(row);
-        }
-        if (store === "characters" && item.role) {
-          const row = document.createElement("div");
-          row.className = "tag-row";
-          const t = document.createElement("span");
-          t.className = "tag cat";
-          t.textContent = item.role;
-          row.appendChild(t);
-          card.appendChild(row);
-        }
-
-        const tagList = parseTags(item.tags);
+        const tagList = parseTags(ev.tags);
         if (tagList.length) {
-          const row = document.createElement("div");
-          row.className = "tag-row";
-          for (const tg of tagList) {
+          const meta = document.createElement("div");
+          meta.className = "tl-meta";
+          for (const t of tagList) {
             const s = document.createElement("span");
             s.className = "tag";
-            s.textContent = tg;
-            row.appendChild(s);
+            s.textContent = t;
+            meta.appendChild(s);
           }
-          card.appendChild(row);
+          item.appendChild(meta);
         }
 
-        const preview = item.summary || item.motivation || item.backstory || item.description || item.body || "";
-        if (preview) {
-          const p = document.createElement("div");
-          p.className = "md-body";
-          p.innerHTML = renderMarkdown(preview.slice(0, 160) + (preview.length > 160 ? "…" : ""));
-          card.appendChild(p);
+        if (ev.image) {
+          const img = document.createElement("div");
+          img.className = "card-image";
+          img.style.backgroundImage = `url("${ev.image}")`;
+          img.style.marginTop = "0.5rem";
+          item.appendChild(img);
+        }
+
+        if (ev.description) {
+          const body = document.createElement("div");
+          body.className = "md-body";
+          body.style.marginTop = "0.4rem";
+          body.innerHTML = renderMarkdown(ev.description);
+          item.appendChild(body);
         }
 
         const actions = document.createElement("div");
-        actions.className = "card-actions";
-
-        if (store === "characters") {
-          const viewBtn = document.createElement("button");
-          viewBtn.className = "btn";
-          viewBtn.textContent = "View";
-          viewBtn.addEventListener("click", () => openCharacterView(item));
-          actions.appendChild(viewBtn);
-        }
-
+        actions.className = "tl-actions";
         const editBtn = document.createElement("button");
         editBtn.className = "btn";
         editBtn.textContent = "Edit";
-        editBtn.addEventListener("click", () => openModal(store, item));
+        editBtn.addEventListener("click", () => openModal("events", ev));
         actions.appendChild(editBtn);
-
         const delBtn = document.createElement("button");
         delBtn.className = "btn danger";
         delBtn.textContent = "Delete";
         delBtn.addEventListener("click", async () => {
-          if (confirm(`Delete "${item.name || item.title || "this entry"}"?`)) {
-            await dbDelete(store, item.id);
+          if (confirm(`Delete "${ev.title || "this event"}"?`)) {
+            await dbDelete("events", ev.id);
             renderView();
             toast("Deleted");
           }
         });
         actions.appendChild(delBtn);
+        item.appendChild(actions);
 
-        card.appendChild(actions);
-        grid.appendChild(card);
-      });
+        tl.appendChild(item);
+      }
+    }
+
+    function passesSearch(item) {
+      if (!state.search) return true;
+      const hay = [
+        item.name, item.title, item.category, item.role,
+        item.summary, item.details, item.motivation, item.backstory,
+        item.description, item.date, item.body, item.tags
+      ].filter(Boolean).join(" ").toLowerCase();
+      return hay.includes(state.search);
     }
 
     function openCharacterView(item) {
