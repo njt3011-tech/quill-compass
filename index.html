@@ -48,6 +48,8 @@
     .card { background:var(--paper-2); border:1px solid var(--border); border-radius:var(--radius); padding:1rem 1.1rem; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:0.5rem; }
     .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; }
     .card h3 { margin:0; font-size:1.08rem; }
+    .star-btn { background:transparent; border:none; cursor:pointer; color:var(--brass); opacity:0.35; padding:0.1rem; font-size:1.2rem; line-height:1; }
+    .star-btn.active { opacity:1; }
     .tag-row { display:flex; flex-wrap:wrap; gap:0.35rem; }
     .tag { font-size:0.72rem; background:var(--paper-3); border:1px solid var(--border); border-radius:999px; padding:0.15rem 0.6rem; color:var(--ink-soft); }
     .tag.cat { color:var(--brass); border-color:var(--brass-soft); background:transparent; }
@@ -467,6 +469,19 @@
           title.addEventListener("click", () => openCharacterView(item));
         }
         head.appendChild(title);
+
+        const star = document.createElement("button");
+        star.className = "star-btn" + (item.favourite ? " active" : "");
+        star.title = item.favourite ? "Unpin" : "Pin to Favourites";
+        star.textContent = "★";
+        star.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          item.favourite = !item.favourite;
+          await dbPut(store, item);
+          renderView();
+          toast(item.favourite ? "Pinned" : "Unpinned");
+        });
+        head.appendChild(star);
         card.appendChild(head);
 
         if (item.image) {
@@ -1149,9 +1164,39 @@
     }
 
     async function renderFavourites(container) {
-      const p = document.createElement("p");
-      p.textContent = "No favourites yet.";
-      container.appendChild(p);
+      let total = 0;
+      for (const store of ["worlds","characters","events","arcs","notes","wiki"]) {
+        const items = (await dbGetAll(store)).filter(i => i.favourite);
+        if (!items.length) continue;
+        total += items.length;
+        const h = document.createElement("h2");
+        h.textContent = store;
+        container.appendChild(h);
+        const grid = document.createElement("div");
+        grid.className = "card-grid";
+        container.appendChild(grid);
+        for (const it of items) {
+          const card = document.createElement("div");
+          card.className = "card";
+          const title = document.createElement("h3");
+          title.textContent = it.name || it.title || "(Untitled)";
+          card.appendChild(title);
+          const actions = document.createElement("div");
+          actions.className = "card-actions";
+          const editBtn = document.createElement("button");
+          editBtn.className = "btn";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => openModal(store, it));
+          actions.appendChild(editBtn);
+          card.appendChild(actions);
+          grid.appendChild(card);
+        }
+      }
+      if (!total) {
+        const p = document.createElement("p");
+        p.textContent = "No favourites yet.";
+        container.appendChild(p);
+      }
     }
 
     async function buildFormFields(store) {
