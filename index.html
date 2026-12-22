@@ -151,6 +151,8 @@
       transition: opacity 0.3s ease;
     }
     .toast.hidden { opacity: 0; pointer-events: none; }
+    .md-body { line-height: 1.55; color: var(--ink); font-size: 0.92rem; }
+    .md-body p { margin: 0.4em 0; }
     @media (max-width: 780px) {
       .layout { flex-direction: column; }
       .sidebar { width: 100%; height: auto; flex-direction: row; align-items: center; padding: 0.75rem 1rem; position: static; flex-wrap: wrap; gap: 0.75rem; }
@@ -416,10 +418,21 @@
 
         const actions = document.createElement("div");
         actions.className = "card-actions";
+
+        if (store === "characters") {
+          const viewBtn = document.createElement("button");
+          viewBtn.className = "btn";
+          viewBtn.textContent = "View";
+          viewBtn.addEventListener("click", () => openCharacterView(item));
+          actions.appendChild(viewBtn);
+        }
+
         const editBtn = document.createElement("button");
         editBtn.className = "btn";
         editBtn.textContent = "Edit";
         editBtn.addEventListener("click", () => openModal(store, item));
+        actions.appendChild(editBtn);
+
         const delBtn = document.createElement("button");
         delBtn.className = "btn danger";
         delBtn.textContent = "Delete";
@@ -429,11 +442,82 @@
             renderView();
           }
         });
-        actions.appendChild(editBtn);
         actions.appendChild(delBtn);
+
         card.appendChild(actions);
         grid.appendChild(card);
       });
+    }
+
+    function openCharacterView(item) {
+      const overlay = document.createElement("div");
+      overlay.className = "modal";
+      overlay.style.zIndex = "150";
+
+      const content = document.createElement("div");
+      content.className = "modal-content";
+
+      const header = document.createElement("div");
+      header.className = "modal-header";
+      const h3 = document.createElement("h3");
+      h3.textContent = item.name || "(Untitled)";
+      header.appendChild(h3);
+
+      const headerBtns = document.createElement("div");
+      headerBtns.style.display = "flex";
+      headerBtns.style.gap = "0.4rem";
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "btn";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => {
+        overlay.remove();
+        openModal("characters", item);
+      });
+      headerBtns.appendChild(editBtn);
+
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "icon-btn";
+      closeBtn.textContent = "✕";
+      closeBtn.addEventListener("click", () => overlay.remove());
+      headerBtns.appendChild(closeBtn);
+
+      header.appendChild(headerBtns);
+      content.appendChild(header);
+
+      const body = document.createElement("div");
+      body.style.padding = "1.25rem";
+
+      const fields = [
+        ["name","Name"], ["role","Role"], ["age","Age"],
+        ["tags","Tags"], ["motivation","Motivation"], ["backstory","Backstory"],
+      ];
+
+      for (const [key, label] of fields) {
+        const val = item[key];
+        if (!val) continue;
+        const wrap = document.createElement("div");
+        wrap.style.marginBottom = "0.8rem";
+        const lbl = document.createElement("div");
+        lbl.textContent = label;
+        lbl.style.fontSize = "0.72rem";
+        lbl.style.textTransform = "uppercase";
+        lbl.style.color = "var(--ink-soft)";
+        wrap.appendChild(lbl);
+        const valEl = document.createElement("div");
+        if (key === "backstory" || key === "motivation") {
+          valEl.className = "md-body";
+          valEl.innerHTML = renderMarkdown(String(val));
+        } else {
+          valEl.textContent = String(val);
+        }
+        wrap.appendChild(valEl);
+        body.appendChild(wrap);
+      }
+
+      content.appendChild(body);
+      overlay.appendChild(content);
+      document.body.appendChild(overlay);
     }
 
     async function renderFavourites(container) {
