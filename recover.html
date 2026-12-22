@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recover Quill &amp; Compass</title>
+  <style>
+    body { font-family: Georgia, serif; background: #f6f1e4; color: #1f2a44; padding: 2rem; max-width: 600px; margin: 0 auto; }
+    h1 { font-size: 1.4rem; }
+    button, input { font-family: inherit; font-size: 1rem; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #b08d57; background: #fff; color: #1f2a44; cursor: pointer; }
+    pre { background: #fff; padding: 1rem; border-radius: 8px; border: 1px solid #e2d6ba; overflow-x: auto; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>Recover your Quill &amp; Compass data</h1>
+  <p>1. Tap the button below and choose your <strong>quill-compass-my-novel.json</strong> file.</p>
+  <p>2. Wait for the green message.</p>
+  <p>3. Tap <strong>Open the App</strong> at the bottom.</p>
+
+  <input type="file" id="file" accept="application/json,.json" />
+  <pre id="log">Waiting for file…</pre>
+
+  <a id="open-app" href="./index.html" style="display:none; margin-top:1rem; padding:0.8rem 1.2rem; background:#1f2a44; color:#f6f1e4; text-decoration:none; border-radius:8px; font-weight:bold;">Open the App</a>
+
+  <script>
+    const DB_NAME = "quill_compass_v2";
+    const DB_VERSION = 2;
+    const STORES = ["worlds", "characters", "events", "arcs", "notes", "manuscript"];
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          STORES.forEach((name) => {
+            if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: "id" });
+          });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    document.getElementById("file").addEventListener("change", async (e) => {
+      const log = document.getElementById("log");
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        log.textContent = "Reading file…";
+        const text = await file.text();
+        const data = JSON.parse(text);
+
+        log.textContent = "Opening database…";
+        const db = await openDB();
+
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORES, "readwrite");
+          STORES.forEach((store) => {
+            const os = tx.objectStore(store);
+            os.clear();
+            const items = data[store] || [];
+            items.forEach((item) => os.put(item));
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(new Error("Transaction aborted"));
+        });
+
+        const counts = STORES.map((s) => `${s}: ${(data[s] || []).length}`).join("\n");
+        log.textContent = "✅ Restored successfully!\n\n" + counts;
+        document.getElementById("open-app").style.display = "inline-block";
+      } catch (err) {
+        log.textContent = "❌ Error: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
