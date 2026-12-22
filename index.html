@@ -207,7 +207,8 @@
 
   <script>
     const DB_NAME = "quill_compass_v2";
-    const DB_VERSION = 2;
+    const DB_VERSION = 3;
+    const ALL_STORES = ["worlds","characters","events","arcs","notes","manuscript","wiki"];
 
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
@@ -216,7 +217,7 @@
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
-          ["worlds","characters","events","arcs","notes","manuscript","wiki"].forEach((name) => {
+          ALL_STORES.forEach((name) => {
             if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: "id" });
           });
         };
@@ -226,6 +227,7 @@
     }
     async function dbGetAll(store) {
       const db = await openDB();
+      if (!db.objectStoreNames.contains(store)) return [];
       return new Promise((resolve, reject) => {
         const req = db.transaction(store, "readonly").objectStore(store).getAll();
         req.onsuccess = () => resolve(req.result);
@@ -252,6 +254,7 @@
     }
     async function dbClear(store) {
       const db = await openDB();
+      if (!db.objectStoreNames.contains(store)) return;
       return new Promise((resolve, reject) => {
         const tx = db.transaction(store, "readwrite");
         tx.objectStore(store).clear();
@@ -1532,9 +1535,8 @@
 
     document.getElementById("save-file-btn").addEventListener("click", async () => {
       try {
-        const stores = ["worlds","characters","events","arcs","notes","manuscript","wiki"];
         const data = {};
-        for (const s of stores) data[s] = await dbGetAll(s);
+        for (const s of ALL_STORES) data[s] = await dbGetAll(s);
         const json = JSON.stringify({ app: "Quill & Compass", savedAt: new Date().toISOString(), ...data }, null, 2);
         const blob = new Blob([json], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -1563,7 +1565,7 @@
         if (!f) return;
         try {
           const data = JSON.parse(await f.text());
-          for (const s of ["worlds","characters","events","arcs","notes","manuscript","wiki"]) {
+          for (const s of ALL_STORES) {
             await dbClear(s);
             for (const it of data[s] || []) await dbPut(s, it);
           }
