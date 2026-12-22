@@ -657,6 +657,10 @@ function renderCard(store, item, siblings, idx, canReorder) {
 
   const title = document.createElement("h3");
   title.textContent = item.name || item.title || "(Untitled)";
+  if (store === "characters") {
+    title.style.cursor = "pointer";
+    title.addEventListener("click", () => openCharacterView(item));
+  }
   head.appendChild(title);
 
   const star = document.createElement("button");
@@ -677,6 +681,10 @@ function renderCard(store, item, siblings, idx, canReorder) {
     const img = document.createElement("div");
     img.className = "card-image";
     img.style.backgroundImage = `url("${item.image}")`;
+    if (store === "characters") {
+      img.style.cursor = "pointer";
+      img.addEventListener("click", () => openCharacterView(item));
+    }
     card.appendChild(img);
   }
 
@@ -750,6 +758,14 @@ function renderCard(store, item, siblings, idx, canReorder) {
     actions.appendChild(down);
   }
 
+  if (store === "characters") {
+    const viewBtn = document.createElement("button");
+    viewBtn.className = "btn";
+    viewBtn.textContent = "View";
+    viewBtn.addEventListener("click", () => openCharacterView(item));
+    actions.appendChild(viewBtn);
+  }
+
   const editBtn = document.createElement("button");
   editBtn.className = "btn";
   editBtn.textContent = "Edit";
@@ -800,6 +816,226 @@ async function reorder(store, siblings, idx, dir) {
   await dbPut(store, siblings[idx]);
   await dbPut(store, siblings[target]);
   renderView();
+}
+
+// ---------- Read-only Character View ----------
+async function openCharacterView(item) {
+  const worlds = await dbGetAll("worlds");
+  const chars = await dbGetAll("characters");
+  const byId = new Map(chars.map(c => [c.id, c]));
+
+  const overlay = document.createElement("div");
+  overlay.className = "modal";
+  overlay.id = "char-view-overlay";
+  overlay.style.zIndex = "150";
+
+  const content = document.createElement("div");
+  content.className = "modal-content";
+  content.style.width = "min(720px, 100%)";
+
+  const header = document.createElement("div");
+  header.className = "modal-header";
+  const h3 = document.createElement("h3");
+  h3.textContent = item.name || "(Untitled)";
+  header.appendChild(h3);
+
+  const headerBtns = document.createElement("div");
+  headerBtns.style.display = "flex";
+  headerBtns.style.gap = "0.4rem";
+
+  const editBtn = document.createElement("button");
+  editBtn.className = "btn";
+  editBtn.textContent = "Edit";
+  editBtn.addEventListener("click", () => {
+    overlay.remove();
+    openModal("characters", item);
+  });
+  headerBtns.appendChild(editBtn);
+
+  const closeBtn = document.createElement("button");
+  closeBtn.className = "icon-btn";
+  closeBtn.textContent = "✕";
+  closeBtn.addEventListener("click", () => overlay.remove());
+  headerBtns.appendChild(closeBtn);
+
+  header.appendChild(headerBtns);
+  content.appendChild(header);
+
+  const body = document.createElement("div");
+  body.style.padding = "1.25rem";
+  body.style.display = "flex";
+  body.style.flexDirection = "column";
+  body.style.gap = "1.25rem";
+
+  if (item.image) {
+    const img = document.createElement("div");
+    img.style.width = "100%";
+    img.style.maxHeight = "320px";
+    img.style.aspectRatio = "4 / 5";
+    img.style.backgroundImage = `url("${item.image}")`;
+    img.style.backgroundSize = "contain";
+    img.style.backgroundRepeat = "no-repeat";
+    img.style.backgroundPosition = "center";
+    img.style.backgroundColor = "var(--paper-3)";
+    img.style.border = "1px solid var(--border)";
+    img.style.borderRadius = "var(--radius-sm)";
+    body.appendChild(img);
+  }
+
+  const roleWrap = document.createElement("div");
+  roleWrap.className = "tag-row";
+  if (item.role) {
+    const t = document.createElement("span");
+    t.className = "tag cat";
+    t.textContent = item.role;
+    roleWrap.appendChild(t);
+  }
+  for (const t of parseTags(item.tags)) {
+    const s = document.createElement("span");
+    s.className = "tag";
+    s.textContent = t;
+    roleWrap.appendChild(s);
+  }
+  if (roleWrap.children.length) body.appendChild(roleWrap);
+
+  const sections = [
+    {
+      title: "Demographics",
+      fields: [
+        ["age", "Age"], ["gender", "Gender"], ["birth", "Birth"],
+        ["species", "Species"], ["country", "Country"], ["language", "Language"],
+      ],
+    },
+    {
+      title: "Backstory & Motivation",
+      fields: [
+        ["backstory", "Backstory"], ["goal", "Goal"],
+        ["trauma", "Trauma"], ["obsession", "Obsession"],
+        ["motivation", "Motivation"],
+      ],
+    },
+    {
+      title: "Traits & Personality",
+      fields: [
+        ["mbti", "MBTI"], ["traits", "Traits"],
+        ["strengths", "Strengths"], ["weaknesses", "Weaknesses"],
+        ["archetype", "Archetype"], ["conflict", "Conflict"],
+      ],
+    },
+    {
+      title: "Physical Appearance",
+      fields: [
+        ["height", "Height"], ["weight", "Weight"], ["build", "Build"],
+        ["eyeColor", "Eye Colour"], ["hairColor", "Hair Colour"],
+        ["clothing", "Clothing"], ["expression", "Expression"],
+        ["posture", "Posture"], ["tics", "Tics"], ["voice", "Voice"],
+        ["scent", "Scent"], ["aesthetic", "Aesthetic"],
+      ],
+    },
+  ];
+
+  for (const sec of sections) {
+    const hasAny = sec.fields.some(([key]) => {
+      const val = item[key];
+      if (Array.isArray(val)) return val.length > 0;
+      return val && String(val).trim() !== "";
+    });
+    if (!hasAny) continue;
+
+    const secDiv = document.createElement("div");
+    const secTitle = document.createElement("h4");
+    secTitle.textContent = sec.title;
+    secTitle.style.margin = "0 0 0.5rem";
+    secTitle.style.fontSize = "0.8rem";
+    secTitle.style.letterSpacing = "1px";
+    secTitle.style.textTransform = "uppercase";
+    secTitle.style.color = "var(--brass)";
+    secDiv.appendChild(secTitle);
+
+    for (const [key, label] of sec.fields) {
+      const val = item[key];
+      if (Array.isArray(val)) {
+        if (!val.length) continue;
+        const fieldWrap = document.createElement("div");
+        fieldWrap.style.marginBottom = "0.75rem";
+        const lbl = document.createElement("div");
+        lbl.textContent = label;
+        lbl.style.fontSize = "0.75rem";
+        lbl.style.textTransform = "uppercase";
+        lbl.style.color = "var(--ink-soft)";
+        lbl.style.marginBottom = "0.25rem";
+        fieldWrap.appendChild(lbl);
+        const chips = document.createElement("div");
+        chips.className = "tag-row";
+        for (const t of val) {
+          const chip = document.createElement("span");
+          chip.className = "tag";
+          chip.textContent = t;
+          chips.appendChild(chip);
+        }
+        fieldWrap.appendChild(chips);
+        secDiv.appendChild(fieldWrap);
+      } else if (val && String(val).trim() !== "") {
+        const fieldWrap = document.createElement("div");
+        fieldWrap.style.marginBottom = "0.75rem";
+        const lbl = document.createElement("div");
+        lbl.textContent = label;
+        lbl.style.fontSize = "0.75rem";
+        lbl.style.textTransform = "uppercase";
+        lbl.style.color = "var(--ink-soft)";
+        lbl.style.marginBottom = "0.25rem";
+        fieldWrap.appendChild(lbl);
+        const valDiv = document.createElement("div");
+        valDiv.className = "md-body";
+        valDiv.innerHTML = renderMarkdown(String(val));
+        fieldWrap.appendChild(valDiv);
+        secDiv.appendChild(fieldWrap);
+      }
+    }
+    body.appendChild(secDiv);
+  }
+
+  // World & Relationships
+  const extraDiv = document.createElement("div");
+  const extraTitle = document.createElement("h4");
+  extraTitle.textContent = "Connections";
+  extraTitle.style.margin = "0 0 0.5rem";
+  extraTitle.style.fontSize = "0.8rem";
+  extraTitle.style.letterSpacing = "1px";
+  extraTitle.style.textTransform = "uppercase";
+  extraTitle.style.color = "var(--brass)";
+  extraDiv.appendChild(extraTitle);
+
+  if (item.worldId) {
+    const w = worlds.find(x => x.id === item.worldId);
+    if (w) {
+      const p = document.createElement("p");
+      p.innerHTML = `<strong>Home World:</strong> ${escapeHtml(w.name || "(Untitled)")}`;
+      p.style.margin = "0 0 0.5rem";
+      extraDiv.appendChild(p);
+    }
+  }
+
+  const rels = Array.isArray(item.relationships) ? item.relationships : [];
+  if (rels.length) {
+    for (const r of rels) {
+      const target = byId.get(r.targetId);
+      if (!target) continue;
+      const row = document.createElement("div");
+      row.className = "recent-item";
+      row.style.marginBottom = "0.35rem";
+      row.innerHTML = `<span><strong>${escapeHtml(target.name || "(?)")}</strong> — <em>${escapeHtml(r.type || "link")}</em>${r.note ? " · " + escapeHtml(r.note) : ""}</span>`;
+      extraDiv.appendChild(row);
+    }
+  } else if (!item.worldId) {
+    return;
+  }
+
+  if (extraDiv.children.length > 1) body.appendChild(extraDiv);
+
+  content.appendChild(body);
+  overlay.appendChild(content);
+  document.body.appendChild(overlay);
 }
 
 // ---------- Timeline ----------
@@ -1070,7 +1306,7 @@ async function renderRelationshipsGraph(container) {
     circle.setAttribute("stroke", "var(--brass)");
     circle.setAttribute("stroke-width", "2");
     circle.style.cursor = "pointer";
-    circle.addEventListener("click", () => openModal("characters", c));
+    circle.addEventListener("click", () => openCharacterView(c));
     g.appendChild(circle);
 
     const text = document.createElementNS(svgNS, "text");
