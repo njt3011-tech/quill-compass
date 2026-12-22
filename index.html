@@ -161,6 +161,7 @@
         </div>
         <div class="header-actions">
           <div class="search-wrap"><input id="search-input" type="search" placeholder="Search everything…" /></div>
+          <button id="template-btn" class="btn">Templates</button>
           <button id="add-btn" class="btn primary"><span id="add-btn-label">New Entry</span></button>
         </div>
       </header>
@@ -181,6 +182,16 @@
           <button type="submit" class="btn primary">Save</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <div id="template-modal" class="modal hidden">
+    <div class="modal-content" style="width:min(520px,100%)">
+      <div class="modal-header">
+        <h3>New from template</h3>
+        <button id="template-close" class="icon-btn">✕</button>
+      </div>
+      <div id="template-list" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.6rem"></div>
     </div>
   </div>
 
@@ -309,6 +320,18 @@
       ],
     };
 
+    const TEMPLATES = [
+      { label: "Protagonist", store: "characters", seed: { role: "Protagonist", tags: "hero, pov", motivation: "**What do they want?**\n\n- Surface goal:\n- Deep need:\n- What they fear:", backstory: "## Before the story\n\n- Home:\n- Defining wound:\n- Turning point:" } },
+      { label: "Antagonist", store: "characters", seed: { role: "Antagonist", tags: "villain", motivation: "**What do they want?**\n\n- Goal:\n- Why they think they're right:\n- What they'd never do:", backstory: "## Rise to power\n\n- Origin:\n- Grievance:\n- Method:" } },
+      { label: "Ally / Supporting", store: "characters", seed: { role: "Ally", tags: "support" } },
+      { label: "City", store: "worlds", seed: { category: "City", summary: "**Population:**\n**Ruler:**\n**Known for:**", details: "## Sights\n\n-\n\n## Districts\n\n-\n\n## Rumours\n\n-" } },
+      { label: "Region", store: "worlds", seed: { category: "Region", summary: "**Terrain:**\n**Climate:**\n**Peoples:**", details: "## Landmarks\n\n-\n\n## History\n\n-" } },
+      { label: "Faction", store: "worlds", seed: { category: "Faction", summary: "**Leader:**\n**Creed:**\n**Seat of power:**", details: "## Goals\n\n-\n\n## Allies & enemies\n\n-\n\n## Secrets\n\n-" } },
+      { label: "Battle / Event", store: "events", seed: { tags: "battle", description: "## Prelude\n\n-\n\n## The battle\n\n-\n\n## Aftermath\n\n-" } },
+      { label: "Prophecy", store: "events", seed: { tags: "prophecy", description: "> " } },
+      { label: "Blank note", store: "notes", seed: {} },
+    ];
+
     const WIKI_CATS = [
       { id: "history", label: "HISTORY", refinements: ["Era", "Event", "War", "Treaty"] },
       { id: "factions", label: "FACTIONS", refinements: ["Guild", "Order", "Cult", "Kingdom", "Advanced Ancient Civilisation", "House"] },
@@ -326,7 +349,6 @@
 
     function uid() { return crypto.randomUUID ? crypto.randomUUID() : "id-" + Math.random().toString(36).slice(2); }
     function parseTags(s) { return Array.isArray(s) ? s : (s || "").split(",").map(t => t.trim()).filter(Boolean); }
-    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
     function renderMarkdown(text) {
       if (!text) return "";
       const raw = window.marked ? window.marked.parse(text, { breaks: true, gfm: true }) : text;
@@ -373,8 +395,10 @@
       const subEl = document.getElementById("page-subtitle");
       const addBtn = document.getElementById("add-btn");
       const addLabel = document.getElementById("add-btn-label");
+      const templateBtn = document.getElementById("template-btn");
       area.innerHTML = "";
       addBtn.style.display = "";
+      templateBtn.style.display = "";
 
       if (state.view === "worlds") {
         titleEl.textContent = "World-Building";
@@ -405,11 +429,13 @@
         titleEl.textContent = "Wiki";
         subEl.textContent = "Lore, factions, history, locations and everything else.";
         addLabel.textContent = "New Note";
+        templateBtn.style.display = "none";
         await renderWiki(area);
       } else if (state.view === "favourites") {
         titleEl.textContent = "Favourites";
         subEl.textContent = "Your pinned entries.";
         addBtn.style.display = "none";
+        templateBtn.style.display = "none";
         await renderFavourites(area);
       }
     }
@@ -647,6 +673,40 @@
       document.body.appendChild(overlay);
     }
 
+    function openTemplateModal() {
+      const list = document.getElementById("template-list");
+      list.innerHTML = "";
+      for (const t of TEMPLATES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn";
+        btn.style.justifyContent = "flex-start";
+        btn.innerHTML = `<strong>${t.label}</strong>&nbsp;<span style="color:var(--ink-soft);font-size:0.82rem">→ ${t.store}</span>`;
+        btn.addEventListener("click", async () => {
+          document.getElementById("template-modal").classList.add("hidden");
+          await createFromTemplate(t);
+        });
+        list.appendChild(btn);
+      }
+      document.getElementById("template-modal").classList.remove("hidden");
+    }
+
+    async function createFromTemplate(t) {
+      const draft = { id: uid(), createdAt: Date.now(), updatedAt: Date.now() };
+      const allowed = new Set(SCHEMAS[t.store].map(f => f.name));
+      for (const [k, v] of Object.entries(t.seed || {})) {
+        if (allowed.has(k)) draft[k] = v;
+      }
+      await dbPut(t.store, draft);
+      await renderView();
+      openModal(t.store, draft);
+    }
+
+    document.getElementById("template-btn").addEventListener("click", openTemplateModal);
+    document.getElementById("template-close").addEventListener("click", () => {
+      document.getElementById("template-modal").classList.add("hidden");
+    });
+
     async function renderWiki(container) {
       const bar = document.createElement("div");
       bar.className = "wiki-cat-bar";
@@ -784,7 +844,6 @@
 
       body.innerHTML = "";
 
-      // Portrait
       const port = document.createElement("div");
       port.className = "portrait-frame";
       const inner = document.createElement("div");
@@ -812,7 +871,6 @@
       }
       body.appendChild(port);
 
-      // Identification
       const k1 = document.createElement("div");
       k1.className = "kicker";
       k1.textContent = "IDENTIFICATION";
@@ -832,7 +890,6 @@
         body.appendChild(inp);
       }
 
-      // Category
       const fCat = document.createElement("div");
       fCat.className = "field";
       const lCat = document.createElement("label");
@@ -861,7 +918,6 @@
       }
       body.appendChild(fCat);
 
-      // Refinement
       const fRef = document.createElement("div");
       fRef.className = "field";
       const lRef = document.createElement("label");
@@ -890,7 +946,6 @@
       }
       body.appendChild(fRef);
 
-      // Group
       const fGrp = document.createElement("div");
       fGrp.className = "field";
       const lGrp = document.createElement("label");
@@ -908,11 +963,9 @@
       }
       body.appendChild(fGrp);
 
-      // Tags / Aliases
       body.appendChild(inlineList("Tags:", item.tags || [], (n) => { item.tags = n; }, reading));
       body.appendChild(inlineList("Aliases:", item.aliases || [], (n) => { item.aliases = n; }, reading));
 
-      // Attributes
       const k2 = document.createElement("div");
       k2.className = "kicker";
       k2.textContent = "ATTRIBUTES";
@@ -948,7 +1001,6 @@
         body.appendChild(bar);
       }
 
-      // Summary
       const k3 = document.createElement("div");
       k3.className = "kicker";
       k3.textContent = "SUMMARY";
