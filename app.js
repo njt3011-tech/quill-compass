@@ -2387,5 +2387,48 @@ document.getElementById("import-file").addEventListener("change", async (e) => {
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
 }
+// ---------- REAL FILE SAVE / LOAD (iOS safe) ----------
+document.getElementById("save-file-btn").addEventListener("click", async () => {
+  const [worlds, characters, events, arcs, notes, manuscript] = await Promise.all([
+    dbGetAll("worlds"), dbGetAll("characters"), dbGetAll("events"),
+    dbGetAll("arcs"), dbGetAll("notes"), dbGetAll("manuscript")
+  ]);
+  const data = JSON.stringify({
+    app: "Quill & Compass",
+    savedAt: new Date().toISOString(),
+    worlds, characters, events, arcs, notes, manuscript
+  }, null, 2);
 
+  const blob = new Blob([data], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "quill-compass-my-novel.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("Saved to Files");
+});
+
+document.getElementById("load-file-btn").addEventListener("click", () => {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "application/json,.json";
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      for (const store of ["worlds", "characters", "events", "arcs", "notes", "manuscript"]) {
+        await dbClear(store);
+        for (const it of data[store] || []) await dbPut(store, it);
+      }
+      renderView();
+      toast("Loaded from Files");
+    } catch (err) {
+      toast("Could not load file");
+    }
+  };
+  input.click();
+});
 renderView();
