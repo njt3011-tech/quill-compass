@@ -123,6 +123,9 @@
     .tl-meta { display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.4rem; }
     .tl-actions { display:flex; gap:0.4rem; margin-top:0.55rem; flex-wrap:wrap; }
     .tl-actions .btn { padding:0.3rem 0.65rem; font-size:0.82rem; }
+    .link-chip { display:inline-flex; align-items:center; gap:0.3rem; background:var(--paper-3); border:1px solid var(--border); border-radius:6px; padding:0.25rem 0.55rem; font-size:0.8rem; cursor:pointer; }
+    .link-chip:hover { border-color:var(--brass); }
+    .link-missing { opacity:0.6; text-decoration:line-through; cursor:default; }
     @media (max-width:780px) {
       .layout { flex-direction:column; }
       .sidebar { width:100%; height:auto; flex-direction:row; align-items:center; padding:0.75rem 1rem; position:static; flex-wrap:wrap; gap:0.75rem; }
@@ -248,6 +251,14 @@
         req.onerror = () => reject(req.error);
       });
     }
+    async function dbGet(store, id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(store, "readonly").objectStore(store).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
     async function dbPut(store, item) {
       const db = await openDB();
       return new Promise((resolve, reject) => {
@@ -278,9 +289,16 @@
     }
 
     const CANON_OPTIONS = ["Established", "Provisional", "Unknown", "Superseded"];
+    const KNOWLEDGE_OPTIONS = ["Public", "Keeper official", "Hidden / suppressed", "Lost", "Unknown"];
+    const RELIABILITY_OPTIONS = ["Reliable", "Partial", "Uncertain", "Contradicted"];
+    const WORLD_OPTIONS = ["Waking World", "Buried World", "First Memory", "Other"];
+    const READER_OPTIONS = ["Yes", "No", "Partial", "Revealed later"];
+    const STATUS_OPTIONS = ["Active", "Historical", "Lost", "Destroyed", "Sealed", "Unknown"];
+    const CONNECTION_OPTIONS = ["Ally", "Rival", "Mentor", "Student", "Family", "Love interest", "Enemy", "Friend", "Other"];
+
     const COMMON_TAIL = [
       { name: "canon", label: "Canon status", type: "select", options: CANON_OPTIONS },
-      { name: "status", label: "Current status", type: "text" },
+      { name: "status", label: "Current status", type: "select", options: STATUS_OPTIONS },
       { name: "established", label: "Established facts", type: "textarea" },
       { name: "unresolved", label: "Unresolved questions", type: "textarea" },
       { name: "continuity", label: "Continuity notes", type: "textarea" },
@@ -289,7 +307,11 @@
     const SCHEMAS = {
       worlds: [
         { name: "name", label: "Name", type: "text", required: true },
-        { name: "category", label: "Category", type: "text" },
+        { name: "category", label: "Category", type: "select", options: [
+          "World Overview","Cosmology","Era","Historical Event","Civilisation","Location",
+          "Magic System","Organisation","Keeper House","Language","Technology / Everyday Life",
+          "Plot / Mystery","Lore","Other"
+        ]},
         { name: "genre", label: "Genre and subgenre", type: "text" },
         { name: "setting", label: "Setting and time period", type: "text" },
         { name: "atmosphere", label: "Atmosphere and tone", type: "textarea" },
@@ -313,14 +335,14 @@
       characters: [
         { name: "name", label: "Full name", type: "text", required: true },
         { name: "altNames", label: "Alternative names and titles", type: "text" },
-        { name: "role", label: "Role", type: "text" },
+        { name: "role", label: "Role", type: "select", options: ["Protagonist","Antagonist","Ally","Mentor","Rival","Supporting","Minor","Historical","Other"] },
         { name: "image", label: "Portrait", type: "image" },
         { name: "age", label: "Age", type: "text" },
         { name: "birthDate", label: "Birth date", type: "text" },
         { name: "birthPlace", label: "Birthplace", type: "text" },
-        { name: "gender", label: "Gender", type: "text" },
+        { name: "gender", label: "Gender", type: "select", options: ["Female","Male","Non-binary","Unspecified","Other"] },
         { name: "species", label: "Species or people", type: "text" },
-        { name: "civilisation", label: "Civilisation or faction", type: "text" },
+        { name: "civilisation", label: "Civilisation or faction", type: "select", options: ["Orin","Aethren","Post-Burial descendants","Buried World inhabitants","Modern human","Keepers","Other","Unknown"] },
         { name: "country", label: "Country", type: "text" },
         { name: "occupation", label: "Occupation", type: "text" },
         { name: "position", label: "Position and authority", type: "text" },
@@ -340,7 +362,7 @@
         { name: "aesthetic", label: "Aesthetic", type: "textarea" },
         { name: "personality", label: "Personality", type: "textarea" },
         { name: "mbti", label: "MBTI", type: "text" },
-        { name: "archetype", label: "Archetype", type: "text" },
+        { name: "archetype", label: "Archetype", type: "select", options: ["The Reluctant Hero","The Seeker","The Scholar","The Mentor","The Shadow","The Trickster","The Guardian","The Rebel","Other"] },
         { name: "backstory", label: "History and backstory", type: "textarea" },
         { name: "family", label: "Family and relationships", type: "textarea" },
         { name: "skills", label: "Skills and abilities", type: "textarea" },
@@ -366,7 +388,7 @@
         { name: "title", label: "Name", type: "text", required: true },
         { name: "date", label: "Date or approximate period", type: "text" },
         { name: "sortKey", label: "Sort key (number)", type: "text" },
-        { name: "era", label: "Historical era", type: "text" },
+        { name: "era", label: "Historical era", type: "select", options: ["Pre-Orin Era","Orin Era","Aethren Era","Late Aethren Era","Great Burial","Post-Burial Era","Early Keeper Era","Medieval Era","Early Modern Era","Modern Era","Present Day","Other"] },
         { name: "location", label: "Location", type: "text" },
         { name: "people", label: "People and factions involved", type: "textarea" },
         { name: "cause", label: "Cause", type: "textarea" },
@@ -374,8 +396,9 @@
         { name: "consequences", label: "Consequences", type: "textarea" },
         { name: "historicalSignificance", label: "Historical significance", type: "textarea" },
         { name: "whoKnows", label: "Who knows about it", type: "textarea" },
-        { name: "reliability", label: "Reliability of surviving accounts", type: "textarea" },
-        { name: "readerKnows", label: "Whether the reader knows about it", type: "select", options: ["Yes", "No", "Partial", "Revealed later"] },
+        { name: "reliability", label: "Reliability of surviving accounts", type: "select", options: RELIABILITY_OPTIONS },
+        { name: "readerKnows", label: "Whether the reader knows about it", type: "select", options: READER_OPTIONS },
+        { name: "knowledge", label: "Knowledge classification", type: "select", options: KNOWLEDGE_OPTIONS },
         { name: "description", label: "Description", type: "textarea" },
         { name: "tags", label: "Tags (comma separated)", type: "text" },
         { name: "image", label: "Image", type: "image" },
@@ -384,8 +407,8 @@
       locations: [
         { name: "name", label: "Name", type: "text", required: true },
         { name: "coords", label: "Location and coordinates", type: "text" },
-        { name: "world", label: "World", type: "select", options: ["Waking World", "Buried World", "First Memory", "Other"] },
-        { name: "era", label: "Historical era", type: "text" },
+        { name: "world", label: "World", type: "select", options: WORLD_OPTIONS },
+        { name: "era", label: "Historical era", type: "select", options: ["Pre-Orin Era","Orin Era","Aethren Era","Late Aethren Era","Great Burial","Post-Burial Era","Early Keeper Era","Medieval Era","Early Modern Era","Modern Era","Present Day","Other"] },
         { name: "origin", label: "Origin and purpose", type: "textarea" },
         { name: "physical", label: "Physical description", type: "textarea" },
         { name: "architecture", label: "Architecture", type: "textarea" },
@@ -393,7 +416,7 @@
         { name: "historicalEvents", label: "Historical events", type: "textarea" },
         { name: "magicalSignificance", label: "Magical significance", type: "textarea" },
         { name: "access", label: "Access methods", type: "textarea" },
-        { name: "condition", label: "Current condition", type: "textarea" },
+        { name: "condition", label: "Current condition", type: "select", options: STATUS_OPTIONS },
         { name: "connections", label: "Connections to other locations", type: "textarea" },
         { name: "secrets", label: "Secrets and discoveries", type: "textarea" },
         { name: "novelAppearance", label: "Appearance in the novel", type: "textarea" },
@@ -452,8 +475,8 @@
         { name: "source", label: "Original source", type: "text" },
         { name: "author", label: "Author or origin", type: "text" },
         { name: "account", label: "Account or explanation", type: "textarea" },
-        { name: "reliability", label: "Reliability", type: "text" },
-        { name: "classification", label: "Knowledge classification", type: "text" },
+        { name: "reliability", label: "Reliability", type: "select", options: RELIABILITY_OPTIONS },
+        { name: "classification", label: "Knowledge classification", type: "select", options: KNOWLEDGE_OPTIONS },
         { name: "contradictions", label: "Known contradictions", type: "textarea" },
         { name: "whoKnows", label: "People who know the truth", type: "textarea" },
         { name: "relevance", label: "Narrative relevance", type: "textarea" },
@@ -462,7 +485,7 @@
       ],
       arcs: [
         { name: "title", label: "Title", type: "text", required: true },
-        { name: "status", label: "Status", type: "text" },
+        { name: "status", label: "Status", type: "select", options: ["Planned","Drafting","Done","On hold","Other"] },
         { name: "summary", label: "Summary", type: "textarea" },
         { name: "tags", label: "Tags (comma separated)", type: "text" },
         ...COMMON_TAIL,
@@ -479,9 +502,9 @@
       { label: "Protagonist", store: "characters", seed: { role: "Protagonist", tags: "hero, pov", motivation: "**What do they want?**\n\n- Surface goal:\n- Deep need:\n- What they fear:", backstory: "## Before the story\n\n- Home:\n- Defining wound:\n- Turning point:" } },
       { label: "Antagonist", store: "characters", seed: { role: "Antagonist", tags: "villain", motivation: "**What do they want?**\n\n- Goal:\n- Why they think they're right:\n- What they'd never do:", backstory: "## Rise to power\n\n- Origin:\n- Grievance:\n- Method:" } },
       { label: "Ally / Supporting", store: "characters", seed: { role: "Ally", tags: "support" } },
-      { label: "City", store: "worlds", seed: { category: "City", summary: "**Population:**\n**Ruler:**\n**Known for:**", details: "## Sights\n\n-\n\n## Districts\n\n-\n\n## Rumours\n\n-" } },
-      { label: "Region", store: "worlds", seed: { category: "Region", summary: "**Terrain:**\n**Climate:**\n**Peoples:**", details: "## Landmarks\n\n-\n\n## History\n\n-" } },
-      { label: "Faction", store: "worlds", seed: { category: "Faction", summary: "**Leader:**\n**Creed:**\n**Seat of power:**", details: "## Goals\n\n-\n\n## Allies & enemies\n\n-\n\n## Secrets\n\n-" } },
+      { label: "City", store: "worlds", seed: { category: "Location", summary: "**Population:**\n**Ruler:**\n**Known for:**", details: "## Sights\n\n-\n\n## Districts\n\n-\n\n## Rumours\n\n-" } },
+      { label: "Region", store: "worlds", seed: { category: "Location", summary: "**Terrain:**\n**Climate:**\n**Peoples:**", details: "## Landmarks\n\n-\n\n## History\n\n-" } },
+      { label: "Faction", store: "worlds", seed: { category: "Organisation", summary: "**Leader:**\n**Creed:**\n**Seat of power:**", details: "## Goals\n\n-\n\n## Allies & enemies\n\n-\n\n## Secrets\n\n-" } },
       { label: "Battle / Event", store: "events", seed: { tags: "battle", description: "## Prelude\n\n-\n\n## The battle\n\n-\n\n## Aftermath\n\n-" } },
       { label: "Prophecy", store: "events", seed: { tags: "prophecy", description: "> " } },
       { label: "Blank note", store: "notes", seed: {} },
@@ -496,6 +519,18 @@
       { id: "ecology", label: "ECOLOGY", refinements: ["Creature", "Flora", "Biome", "Climate", "Disease"] },
       { id: "locations", label: "LOCATIONS", refinements: ["Continent", "Region", "City", "Citadel", "Ruin", "Realm"] },
       { id: "families", label: "FAMILIES", refinements: ["Dynasty", "Clan", "Bloodline", "Noble House"] },
+    ];
+
+    const LINKABLE_SECTIONS = [
+      { id: "worlds", label: "World-Building" },
+      { id: "characters", label: "Characters" },
+      { id: "events", label: "Timeline" },
+      { id: "locations", label: "Locations" },
+      { id: "artefacts", label: "Artefacts" },
+      { id: "organisations", label: "Organisations" },
+      { id: "lore", label: "Lore" },
+      { id: "arcs", label: "Story Arcs" },
+      { id: "notes", label: "Notes" },
     ];
 
     const state = { view: "worlds", search: "", wikiCat: "history", wikiEditing: null, wikiReading: false };
@@ -1023,6 +1058,7 @@
           partTitle: name.trim(),
           chapterTitle: "Chapter 1",
           body: "",
+          links: [],
           order: chapters.length,
           createdAt: Date.now(),
           updatedAt: Date.now(),
@@ -1069,6 +1105,7 @@
             partTitle,
             chapterTitle: `Chapter ${chs.length + 1}`,
             body: "",
+            links: [],
             order: chapters.length,
             createdAt: Date.now(),
             updatedAt: Date.now(),
@@ -1093,21 +1130,115 @@
       }
     }
 
+    async function openLinkPicker(onPick) {
+      const overlay = document.createElement("div");
+      overlay.className = "modal";
+      overlay.style.zIndex = "200";
+      const content = document.createElement("div");
+      content.className = "modal-content";
+      content.style.width = "min(520px,100%)";
+
+      const header = document.createElement("div");
+      header.className = "modal-header";
+      const h3 = document.createElement("h3");
+      h3.textContent = "Link to record";
+      header.appendChild(h3);
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "icon-btn";
+      closeBtn.textContent = "✕";
+      closeBtn.addEventListener("click", () => overlay.remove());
+      header.appendChild(closeBtn);
+      content.appendChild(header);
+
+      const body = document.createElement("div");
+      body.style.padding = "1.25rem";
+
+      const secSel = document.createElement("select");
+      secSel.style.width = "100%";
+      secSel.style.marginBottom = "0.75rem";
+      LINKABLE_SECTIONS.forEach(s => {
+        const o = document.createElement("option");
+        o.value = s.id;
+        o.textContent = s.label;
+        secSel.appendChild(o);
+      });
+      body.appendChild(secSel);
+
+      const recSel = document.createElement("select");
+      recSel.style.width = "100%";
+      recSel.style.marginBottom = "0.75rem";
+      body.appendChild(recSel);
+
+      const refresh = async () => {
+        recSel.innerHTML = "";
+        const items = await dbGetAll(secSel.value);
+        items.sort((a, b) => (a.name || a.title || "").localeCompare(b.name || b.title || ""));
+        for (const it of items) {
+          const o = document.createElement("option");
+          o.value = it.id;
+          o.textContent = it.name || it.title || "(Untitled)";
+          recSel.appendChild(o);
+        }
+        if (!items.length) {
+          const o = document.createElement("option");
+          o.value = "";
+          o.textContent = "(no records yet)";
+          recSel.appendChild(o);
+        }
+      };
+      secSel.addEventListener("change", refresh);
+      await refresh();
+
+      const confirmBtn = document.createElement("button");
+      confirmBtn.className = "btn primary";
+      confirmBtn.textContent = "Link";
+      confirmBtn.addEventListener("click", async () => {
+        const sec = secSel.value;
+        const id = recSel.value;
+        if (!id) return;
+        const rec = await dbGet(sec, id);
+        if (!rec) return;
+        onPick({ section: sec, id, title: rec.name || rec.title || "(Untitled)" });
+        overlay.remove();
+      });
+      body.appendChild(confirmBtn);
+
+      content.appendChild(body);
+      overlay.appendChild(content);
+      document.body.appendChild(overlay);
+    }
+
     function openManuscriptEditor(chapter) {
       const overlay = document.createElement("div");
       overlay.className = "entry-screen";
       const top = document.createElement("div");
       top.className = "entry-topbar";
+
+      const left = document.createElement("div");
+      left.className = "left";
+      left.textContent = chapter.chapterTitle || "Chapter";
+      top.appendChild(left);
+
+      const right = document.createElement("div");
+      right.className = "right";
+
+      const linkBtn = document.createElement("button");
+      linkBtn.className = "pill-btn";
+      linkBtn.textContent = "@";
+      linkBtn.title = "@ Link";
+      right.appendChild(linkBtn);
+
       const closeBtn = document.createElement("button");
       closeBtn.className = "pill-btn";
       closeBtn.textContent = "✕";
       closeBtn.addEventListener("click", () => {
-        dbPut("manuscript", { ...chapter, chapterTitle: titleInput.value || "Untitled", body: textarea.value, updatedAt: Date.now() }).then(() => {
+        dbPut("manuscript", { ...chapter, chapterTitle: titleInput.value || "Untitled", body: textarea.value, links: chapter.links || [], updatedAt: Date.now() }).then(() => {
           overlay.remove();
           renderView();
         });
       });
-      top.appendChild(closeBtn);
+      right.appendChild(closeBtn);
+      top.appendChild(right);
       overlay.appendChild(top);
 
       const body = document.createElement("div");
@@ -1118,10 +1249,53 @@
       body.appendChild(titleInput);
       const textarea = document.createElement("textarea");
       textarea.className = "summary-input";
-      textarea.style.minHeight = "60vh";
+      textarea.style.minHeight = "55vh";
       textarea.value = chapter.body || "";
       textarea.placeholder = "Begin your chapter…";
       body.appendChild(textarea);
+
+      const linksRow = document.createElement("div");
+      linksRow.className = "tag-row";
+      linksRow.style.marginTop = "0.75rem";
+
+      const rerenderLinks = () => {
+        linksRow.innerHTML = "";
+        (chapter.links || []).forEach((lk, i) => {
+          const chip = document.createElement("span");
+          chip.className = "link-chip";
+          chip.textContent = lk.title;
+          chip.title = "Tap to remove";
+          chip.addEventListener("click", () => {
+            chapter.links.splice(i, 1);
+            rerenderLinks();
+          });
+          linksRow.appendChild(chip);
+        });
+      };
+      rerenderLinks();
+      body.appendChild(linksRow);
+
+      const hint = document.createElement("div");
+      hint.style.fontSize = "0.8rem";
+      hint.style.color = "var(--ink-soft)";
+      hint.style.marginTop = "0.4rem";
+      hint.textContent = "Tap @ to link a Character, Location, Artefact, Organisation, Event, Lore entry, World, Arc or Note.";
+      body.appendChild(hint);
+
+      linkBtn.addEventListener("click", () => {
+        openLinkPicker((ref) => {
+          chapter.links = chapter.links || [];
+          chapter.links.push(ref);
+          const insert = `@${ref.title} `;
+          const start = textarea.selectionStart || textarea.value.length;
+          const end = textarea.selectionEnd || textarea.value.length;
+          textarea.value = textarea.value.slice(0, start) + insert + textarea.value.slice(end);
+          textarea.focus();
+          textarea.selectionStart = textarea.selectionEnd = start + insert.length;
+          rerenderLinks();
+        });
+      });
+
       overlay.appendChild(body);
       document.body.appendChild(overlay);
     }
@@ -1233,6 +1407,28 @@
         }
         card.appendChild(row);
 
+        if (Array.isArray(it.links) && it.links.length) {
+          const lrow = document.createElement("div");
+          lrow.className = "tag-row";
+          for (const lk of it.links) {
+            const chip = document.createElement("span");
+            chip.className = "link-chip";
+            chip.textContent = lk.title;
+            chip.addEventListener("click", async (e) => {
+              e.stopPropagation();
+              const rec = await dbGet(lk.section, lk.id);
+              if (rec) {
+                if (lk.section === "characters") openCharacterView(rec);
+                else openModal(lk.section, rec);
+              } else {
+                toast("Linked record missing");
+              }
+            });
+            lrow.appendChild(chip);
+          }
+          card.appendChild(lrow);
+        }
+
         grid.appendChild(card);
       }
     }
@@ -1246,6 +1442,7 @@
         group: "NO GROUP",
         tags: [],
         aliases: [],
+        links: [],
         attributes: [],
         summary: "",
         image: "",
@@ -1419,6 +1616,54 @@
 
       body.appendChild(inlineList("Tags:", item.tags || [], (n) => { item.tags = n; }, reading));
       body.appendChild(inlineList("Aliases:", item.aliases || [], (n) => { item.aliases = n; }, reading));
+
+      const kLink = document.createElement("div");
+      kLink.className = "kicker";
+      kLink.textContent = "LINKED RECORDS";
+      body.appendChild(kLink);
+
+      const linksRow = document.createElement("div");
+      linksRow.className = "tag-row";
+
+      const rerenderLinks = () => {
+        linksRow.innerHTML = "";
+        (item.links || []).forEach((lk, i) => {
+          const chip = document.createElement("span");
+          chip.className = "link-chip";
+          chip.textContent = lk.title;
+          chip.addEventListener("click", async () => {
+            if (!reading) {
+              item.links.splice(i, 1);
+              rerenderLinks();
+              return;
+            }
+            const rec = await dbGet(lk.section, lk.id);
+            if (rec) {
+              if (lk.section === "characters") openCharacterView(rec);
+              else openModal(lk.section, rec);
+            } else {
+              toast("Linked record missing");
+            }
+          });
+          linksRow.appendChild(chip);
+        });
+      };
+      rerenderLinks();
+      body.appendChild(linksRow);
+
+      if (!reading) {
+        const addLinkBtn = document.createElement("button");
+        addLinkBtn.className = "link-btn";
+        addLinkBtn.textContent = "+ LINK TO A RECORD";
+        addLinkBtn.addEventListener("click", () => {
+          openLinkPicker((ref) => {
+            item.links = item.links || [];
+            item.links.push(ref);
+            rerenderLinks();
+          });
+        });
+        body.appendChild(addLinkBtn);
+      }
 
       const k2 = document.createElement("div");
       k2.className = "kicker";
