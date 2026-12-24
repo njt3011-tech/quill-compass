@@ -294,6 +294,8 @@
     const WORLD_OPTIONS = ["Waking World", "Buried World", "First Memory", "Other"];
     const READER_OPTIONS = ["Yes", "No", "Partial", "Revealed later"];
     const STATUS_OPTIONS = ["Active", "Historical", "Lost", "Destroyed", "Sealed", "Unknown"];
+    const ARC_TYPES = ["Main Plot", "Subplot", "Character Arc", "Mystery", "Romance", "Faction Arc", "Series Arc", "Other"];
+    const ARC_STATUS = ["Planned", "Drafting", "Done", "On hold", "Other"];
 
     const COMMON_TAIL = [
       { name: "canon", label: "Canon status", type: "select", options: CANON_OPTIONS },
@@ -354,8 +356,14 @@
         { title: "Canon & Continuity", keys: ["canon","status","established","unresolved","continuity"] },
       ],
       arcs: [
-        { title: "Arc", keys: ["status","summary"] },
-        { title: "Canon & Continuity", keys: ["canon","established","unresolved","continuity"] },
+        { title: "Identity", keys: ["arcType","theme","tone","promise"] },
+        { title: "Players", keys: ["primaryChars","secondaryChars","antagonist","factions","locations"] },
+        { title: "Structure", keys: ["startingPoint","incitingIncident","keyBeats","midpoint","crisis","climax","resolution","endingState","emotionalTrajectory"] },
+        { title: "Stakes & Tension", keys: ["stakes","escalation","obstacles","tickingClock","costOfFailure"] },
+        { title: "Resolution & Payoff", keys: ["setupPayoff","openThreads","readerKnowledge","whoKnows"] },
+        { title: "Connections", keys: ["linkedCharacters","linkedEvents","linkedLocations","linkedArtefacts","linkedLore","linkedOrganisations","linkedArcs"] },
+        { title: "Summary", keys: ["summary"] },
+        { title: "Canon & Continuity", keys: ["canon","status","established","unresolved","continuity"] },
       ],
       notes: [
         { title: "Note", keys: ["body"] },
@@ -544,8 +552,42 @@
       ],
       arcs: [
         { name: "title", label: "Title", type: "text", required: true },
-        { name: "status", label: "Status", type: "select", options: ["Planned","Drafting","Done","On hold","Other"] },
+        { name: "status", label: "Status", type: "select", options: ARC_STATUS },
+        { name: "arcType", label: "Arc type", type: "select", options: ARC_TYPES },
+        { name: "theme", label: "Theme", type: "text" },
+        { name: "tone", label: "Tone", type: "text" },
+        { name: "promise", label: "Premise / Promise to reader", type: "textarea" },
         { name: "summary", label: "Summary", type: "textarea" },
+        { name: "primaryChars", label: "Primary character(s)", type: "text" },
+        { name: "secondaryChars", label: "Secondary character(s)", type: "text" },
+        { name: "antagonist", label: "Antagonist / opposing force", type: "text" },
+        { name: "factions", label: "Factions / organisations involved", type: "text" },
+        { name: "locations", label: "Locations involved", type: "text" },
+        { name: "startingPoint", label: "Starting point", type: "textarea" },
+        { name: "incitingIncident", label: "Inciting incident", type: "textarea" },
+        { name: "keyBeats", label: "Key beats", type: "textarea" },
+        { name: "midpoint", label: "Midpoint", type: "textarea" },
+        { name: "crisis", label: "Crisis / lowest point", type: "textarea" },
+        { name: "climax", label: "Climax", type: "textarea" },
+        { name: "resolution", label: "Resolution", type: "textarea" },
+        { name: "endingState", label: "Ending state", type: "textarea" },
+        { name: "emotionalTrajectory", label: "Emotional trajectory", type: "text" },
+        { name: "stakes", label: "What is at risk", type: "textarea" },
+        { name: "escalation", label: "Escalation", type: "textarea" },
+        { name: "obstacles", label: "Obstacles / complications", type: "textarea" },
+        { name: "tickingClock", label: "Ticking clock", type: "text" },
+        { name: "costOfFailure", label: "Cost of failure", type: "textarea" },
+        { name: "setupPayoff", label: "Setup / payoff", type: "textarea" },
+        { name: "openThreads", label: "Open threads", type: "textarea" },
+        { name: "readerKnowledge", label: "Reader knowledge", type: "textarea" },
+        { name: "whoKnows", label: "Who knows what", type: "textarea" },
+        { name: "linkedCharacters", label: "Linked characters", type: "text" },
+        { name: "linkedEvents", label: "Linked events", type: "text" },
+        { name: "linkedLocations", label: "Linked locations", type: "text" },
+        { name: "linkedArtefacts", label: "Linked artefacts", type: "text" },
+        { name: "linkedLore", label: "Linked lore", type: "text" },
+        { name: "linkedOrganisations", label: "Linked organisations", type: "text" },
+        { name: "linkedArcs", label: "Linked arcs", type: "text" },
         { name: "tags", label: "Tags (comma separated)", type: "text" },
         ...COMMON_TAIL,
       ],
@@ -606,10 +648,12 @@
       { label: "Founding", store: "events", seed: { tags: "founding", canon: "Provisional" } },
       { label: "Present-Day Event", store: "events", seed: { era: "Present Day", canon: "Provisional" } },
 
-      { label: "Main Plot Arc", store: "arcs", seed: { status: "Planned", canon: "Provisional" } },
-      { label: "Character Arc", store: "arcs", seed: { status: "Planned", canon: "Provisional" } },
-      { label: "Mystery Arc", store: "arcs", seed: { status: "Planned", canon: "Provisional" } },
-      { label: "Series Arc", store: "arcs", seed: { status: "Planned", canon: "Provisional" } },
+      { label: "Main Plot Arc", store: "arcs", seed: { status: "Planned", arcType: "Main Plot", canon: "Provisional" } },
+      { label: "Character Arc", store: "arcs", seed: { status: "Planned", arcType: "Character Arc", canon: "Provisional" } },
+      { label: "Mystery Arc", store: "arcs", seed: { status: "Planned", arcType: "Mystery", canon: "Provisional" } },
+      { label: "Romance Arc", store: "arcs", seed: { status: "Planned", arcType: "Romance", canon: "Provisional" } },
+      { label: "Faction Arc", store: "arcs", seed: { status: "Planned", arcType: "Faction Arc", canon: "Provisional" } },
+      { label: "Series Arc", store: "arcs", seed: { status: "Planned", arcType: "Series Arc", canon: "Provisional" } },
 
       { label: "Blank Note", store: "notes", seed: { canon: "Provisional" } },
       { label: "Scene Idea", store: "notes", seed: { tags: "scene", canon: "Provisional" } },
@@ -818,6 +862,15 @@
         const t = document.createElement("span");
         t.className = "tag cat";
         t.textContent = item.role;
+        row.appendChild(t);
+        card.appendChild(row);
+      }
+      if (store === "arcs" && item.arcType) {
+        const row = document.createElement("div");
+        row.className = "tag-row";
+        const t = document.createElement("span");
+        t.className = "tag cat";
+        t.textContent = item.arcType;
         row.appendChild(t);
         card.appendChild(row);
       }
