@@ -126,6 +126,13 @@
     .link-chip { display:inline-flex; align-items:center; gap:0.3rem; background:var(--paper-3); border:1px solid var(--border); border-radius:6px; padding:0.25rem 0.55rem; font-size:0.8rem; cursor:pointer; }
     .link-chip:hover { border-color:var(--brass); }
     .link-missing { opacity:0.6; text-decoration:line-through; cursor:default; }
+    .defs-btn { display:inline-flex; align-items:center; gap:0.35rem; background:transparent; border:1px solid var(--border); border-radius:999px; padding:0.3rem 0.75rem; font-family:inherit; font-size:0.78rem; color:var(--brass); cursor:pointer; margin-top:0.5rem; }
+    .defs-btn:hover { border-color:var(--brass); }
+    .defs-list { padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; }
+    .defs-row { border-bottom:1px solid var(--border); padding-bottom:0.6rem; }
+    .defs-row:last-child { border-bottom:none; }
+    .defs-name { font-size:0.78rem; font-weight:bold; letter-spacing:0.6px; text-transform:uppercase; color:var(--brass); }
+    .defs-desc { font-size:0.9rem; color:var(--ink-soft); margin-top:0.2rem; line-height:1.45; }
     @media (max-width:780px) {
       .layout { flex-direction:column; }
       .sidebar { width:100%; height:auto; flex-direction:row; align-items:center; padding:0.75rem 1rem; position:static; flex-wrap:wrap; gap:0.75rem; }
@@ -212,6 +219,16 @@
         <button id="template-close" class="icon-btn">✕</button>
       </div>
       <div id="template-list" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.6rem;max-height:70vh;overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <div id="defs-modal" class="modal hidden">
+    <div class="modal-content" style="width:min(640px,100%)">
+      <div class="modal-header">
+        <h3 id="defs-title">Field definitions</h3>
+        <button id="defs-close" class="icon-btn">✕</button>
+      </div>
+      <div class="defs-list" id="defs-list"></div>
     </div>
   </div>
 
@@ -373,231 +390,244 @@
 
     const SCHEMAS = {
       worlds: [
-        { name: "name", label: "Name", type: "text", required: true },
+        { name: "name", label: "Name", type: "text", required: true, desc: "Name of the world entry." },
         { name: "category", label: "Category", type: "select", options: [
           "World Overview","Cosmology","Era","Historical Event","Civilisation","Location",
           "Magic System","Organisation","Keeper House","Language","Technology / Everyday Life",
           "Plot / Mystery","Lore","Other"
-        ]},
-        { name: "genre", label: "Genre and subgenre", type: "text" },
-        { name: "setting", label: "Setting and time period", type: "text" },
-        { name: "atmosphere", label: "Atmosphere and tone", type: "textarea" },
-        { name: "premise", label: "Central premise", type: "textarea" },
-        { name: "theme", label: "Central theme", type: "text" },
-        { name: "tagline", label: "Working tagline", type: "text" },
-        { name: "perspective", label: "Narrative perspective", type: "text" },
-        { name: "worldRelationship", label: "Relationship between Waking World and Buried World", type: "textarea" },
-        { name: "principles", label: "Fundamental principles of existence", type: "textarea" },
-        { name: "natureOfReality", label: "The nature of reality", type: "textarea" },
-        { name: "memoryIdentity", label: "Relationship between memory, identity and existence", type: "textarea" },
-        { name: "structure", label: "Underlying structure of the world", type: "textarea" },
-        { name: "historicalMystery", label: "Central historical mystery", type: "textarea" },
-        { name: "presentConflict", label: "Central present-day conflict", type: "textarea" },
-        { name: "tags", label: "Tags (comma separated)", type: "text" },
-        { name: "summary", label: "Summary", type: "textarea" },
-        { name: "details", label: "Description", type: "textarea" },
-        { name: "image", label: "Image", type: "image" },
+        ], desc: "Type of world record." },
+        { name: "genre", label: "Genre and subgenre", type: "text", desc: "Genre and subgenre the world belongs to." },
+        { name: "setting", label: "Setting and time period", type: "text", desc: "Where and when the world is set." },
+        { name: "atmosphere", label: "Atmosphere and tone", type: "textarea", desc: "Tone and feel of the world." },
+        { name: "premise", label: "Central premise", type: "textarea", desc: "The central idea the world is built around." },
+        { name: "theme", label: "Central theme", type: "text", desc: "The central theme or question the world explores." },
+        { name: "tagline", label: "Working tagline", type: "text", desc: "A short working tagline for the world." },
+        { name: "perspective", label: "Narrative perspective", type: "text", desc: "The narrative perspective the world is told from." },
+        { name: "worldRelationship", label: "Relationship between Waking World and Buried World", type: "textarea", desc: "How the Waking World and Buried World relate to each other." },
+        { name: "principles", label: "Fundamental principles of existence", type: "textarea", desc: "Fundamental principles of existence." },
+        { name: "natureOfReality", label: "The nature of reality", type: "textarea", desc: "What the nature of reality is in this world." },
+        { name: "memoryIdentity", label: "Relationship between memory, identity and existence", type: "textarea", desc: "How memory, identity and existence relate." },
+        { name: "structure", label: "Underlying structure of the world", type: "textarea", desc: "The underlying structure of the world." },
+        { name: "historicalMystery", label: "Central historical mystery", type: "textarea", desc: "The central historical mystery." },
+        { name: "presentConflict", label: "Central present-day conflict", type: "textarea", desc: "The central conflict of the present day." },
+        { name: "tags", label: "Tags (comma separated)", type: "text", desc: "Freeform tags for searching." },
+        { name: "summary", label: "Summary", type: "textarea", desc: "A short summary of the entry." },
+        { name: "details", label: "Description", type: "textarea", desc: "Full description of the entry." },
+        { name: "image", label: "Image", type: "image", desc: "Portrait or illustration for the entry." },
         ...COMMON_TAIL,
       ],
       characters: [
-        { name: "name", label: "Full name", type: "text", required: true },
-        { name: "altNames", label: "Alternative names and titles", type: "text" },
-        { name: "role", label: "Role", type: "select", options: ["Protagonist","Antagonist","Ally","Mentor","Rival","Supporting","Minor","Historical","Other"] },
-        { name: "image", label: "Portrait", type: "image" },
-        { name: "age", label: "Age", type: "text" },
-        { name: "birthDate", label: "Birth date", type: "text" },
-        { name: "birthPlace", label: "Birthplace", type: "text" },
-        { name: "gender", label: "Gender", type: "select", options: ["Female","Male","Non-binary","Unspecified","Other"] },
-        { name: "species", label: "Species or people", type: "text" },
-        { name: "civilisation", label: "Civilisation or faction", type: "select", options: ["Orin","Aethren","Post-Burial descendants","Buried World inhabitants","Modern human","Keepers","Other","Unknown"] },
-        { name: "country", label: "Country", type: "text" },
-        { name: "occupation", label: "Occupation", type: "text" },
-        { name: "position", label: "Position and authority", type: "text" },
-        { name: "language", label: "Language", type: "textarea" },
-        { name: "appearance", label: "Physical appearance", type: "textarea" },
-        { name: "height", label: "Height", type: "text" },
-        { name: "weight", label: "Weight", type: "text" },
-        { name: "build", label: "Build", type: "text" },
-        { name: "eyeColor", label: "Eye Colour", type: "textarea" },
-        { name: "hairColor", label: "Hair Colour", type: "textarea" },
-        { name: "clothing", label: "Clothing", type: "textarea" },
-        { name: "expression", label: "Expression", type: "textarea" },
-        { name: "posture", label: "Posture", type: "textarea" },
-        { name: "tics", label: "Tics", type: "textarea" },
-        { name: "voice", label: "Voice", type: "textarea" },
-        { name: "scent", label: "Scent", type: "textarea" },
-        { name: "aesthetic", label: "Aesthetic", type: "textarea" },
-        { name: "personality", label: "Personality", type: "textarea" },
-        { name: "mbti", label: "MBTI", type: "text" },
-        { name: "archetype", label: "Archetype", type: "select", options: ["The Reluctant Hero","The Seeker","The Scholar","The Mentor","The Shadow","The Trickster","The Guardian","The Rebel","Other"] },
-        { name: "backstory", label: "History and backstory", type: "textarea" },
-        { name: "family", label: "Family and relationships", type: "textarea" },
-        { name: "skills", label: "Skills and abilities", type: "textarea" },
-        { name: "magicalAbilities", label: "Magical abilities", type: "textarea" },
-        { name: "knowledge", label: "Knowledge", type: "textarea" },
-        { name: "goal", label: "Goals", type: "textarea" },
-        { name: "motivation", label: "Motivation", type: "textarea" },
-        { name: "conflict", label: "Conflict", type: "textarea" },
-        { name: "trauma", label: "Trauma", type: "textarea" },
-        { name: "obsession", label: "Obsession", type: "textarea" },
-        { name: "traits", label: "Traits", type: "tags" },
-        { name: "strengths", label: "Strengths", type: "tags" },
-        { name: "weaknesses", label: "Weaknesses", type: "tags" },
-        { name: "greatestFear", label: "Greatest fear", type: "text" },
-        { name: "secrets", label: "Secrets", type: "textarea" },
-        { name: "arc", label: "Character arc", type: "textarea" },
-        { name: "fate", label: "Fate", type: "textarea" },
-        { name: "narrativeSignificance", label: "Narrative significance", type: "textarea" },
-        { name: "tags", label: "Tags (comma separated)", type: "text" },
+        { name: "name", label: "Full name", type: "text", required: true, desc: "Full name of the character." },
+        { name: "altNames", label: "Alternative names and titles", type: "text", desc: "Alternative names, titles, and aliases." },
+        { name: "role", label: "Role", type: "select", options: ["Protagonist","Antagonist","Ally","Mentor","Rival","Supporting","Minor","Historical","Other"], desc: "Narrative role." },
+        { name: "image", label: "Portrait", type: "image", desc: "Portrait of the character." },
+        { name: "age", label: "Age", type: "text", desc: "Age of the character." },
+        { name: "birthDate", label: "Birth date", type: "text", desc: "When the character was born." },
+        { name: "birthPlace", label: "Birthplace", type: "text", desc: "Where the character was born." },
+        { name: "gender", label: "Gender", type: "select", options: ["Female","Male","Non-binary","Unspecified","Other"], desc: "Gender of the character." },
+        { name: "species", label: "Species or people", type: "text", desc: "Species or people the character belongs to." },
+        { name: "civilisation", label: "Civilisation or faction", type: "select", options: ["Orin","Aethren","Post-Burial descendants","Buried World inhabitants","Modern human","Keepers","Other","Unknown"], desc: "Civilisation or faction the character belongs to." },
+        { name: "country", label: "Country", type: "text", desc: "Country of origin or residence." },
+        { name: "occupation", label: "Occupation", type: "text", desc: "What the character does." },
+        { name: "position", label: "Position and authority", type: "text", desc: "Position or authority held." },
+        { name: "language", label: "Language", type: "textarea", desc: "Languages spoken." },
+        { name: "appearance", label: "Physical appearance", type: "textarea", desc: "Physical appearance." },
+        { name: "height", label: "Height", type: "text", desc: "Height." },
+        { name: "weight", label: "Weight", type: "text", desc: "Weight." },
+        { name: "build", label: "Build", type: "text", desc: "Build." },
+        { name: "eyeColor", label: "Eye Colour", type: "textarea", desc: "Eye colour." },
+        { name: "hairColor", label: "Hair Colour", type: "textarea", desc: "Hair colour." },
+        { name: "clothing", label: "Clothing", type: "textarea", desc: "Usual clothing." },
+        { name: "expression", label: "Expression", type: "textarea", desc: "Typical expression." },
+        { name: "posture", label: "Posture", type: "textarea", desc: "Typical posture." },
+        { name: "tics", label: "Tics", type: "textarea", desc: "Physical tics and habits." },
+        { name: "voice", label: "Voice", type: "textarea", desc: "Voice description." },
+        { name: "scent", label: "Scent", type: "textarea", desc: "What the character smells of." },
+        { name: "aesthetic", label: "Aesthetic", type: "textarea", desc: "Overall aesthetic." },
+        { name: "personality", label: "Personality", type: "textarea", desc: "Personality description." },
+        { name: "mbti", label: "MBTI", type: "text", desc: "MBTI type." },
+        { name: "archetype", label: "Archetype", type: "select", options: ["The Reluctant Hero","The Seeker","The Scholar","The Mentor","The Shadow","The Trickster","The Guardian","The Rebel","Other"], desc: "Narrative archetype." },
+        { name: "backstory", label: "History and backstory", type: "textarea", desc: "History and backstory." },
+        { name: "family", label: "Family and relationships", type: "textarea", desc: "Family and relationships." },
+        { name: "skills", label: "Skills and abilities", type: "textarea", desc: "Skills and abilities." },
+        { name: "magicalAbilities", label: "Magical abilities", type: "textarea", desc: "Magical abilities." },
+        { name: "knowledge", label: "Knowledge", type: "textarea", desc: "What the character knows." },
+        { name: "goal", label: "Goals", type: "textarea", desc: "Goals of the character." },
+        { name: "motivation", label: "Motivation", type: "textarea", desc: "Motivation of the character." },
+        { name: "conflict", label: "Conflict", type: "textarea", desc: "Central conflict." },
+        { name: "trauma", label: "Trauma", type: "textarea", desc: "Trauma experienced." },
+        { name: "obsession", label: "Obsession", type: "textarea", desc: "Obsession." },
+        { name: "traits", label: "Traits", type: "tags", desc: "Character traits." },
+        { name: "strengths", label: "Strengths", type: "tags", desc: "Strengths." },
+        { name: "weaknesses", label: "Weaknesses", type: "tags", desc: "Weaknesses." },
+        { name: "greatestFear", label: "Greatest fear", type: "text", desc: "Greatest fear." },
+        { name: "secrets", label: "Secrets", type: "textarea", desc: "Secrets kept." },
+        { name: "arc", label: "Character arc", type: "textarea", desc: "Character arc." },
+        { name: "fate", label: "Fate", type: "textarea", desc: "Fate of the character." },
+        { name: "narrativeSignificance", label: "Narrative significance", type: "textarea", desc: "Narrative significance." },
+        { name: "tags", label: "Tags (comma separated)", type: "text", desc: "Freeform tags." },
         ...COMMON_TAIL,
       ],
       events: [
-        { name: "title", label: "Name", type: "text", required: true },
-        { name: "date", label: "Date or approximate period", type: "text" },
-        { name: "sortKey", label: "Sort key (number)", type: "text" },
-        { name: "era", label: "Historical era", type: "select", options: ["Pre-Orin Era","Orin Era","Aethren Era","Late Aethren Era","Great Burial","Post-Burial Era","Early Keeper Era","Medieval Era","Early Modern Era","Modern Era","Present Day","Other"] },
-        { name: "location", label: "Location", type: "text" },
-        { name: "people", label: "People and factions involved", type: "textarea" },
-        { name: "cause", label: "Cause", type: "textarea" },
-        { name: "events", label: "Events", type: "textarea" },
-        { name: "consequences", label: "Consequences", type: "textarea" },
-        { name: "historicalSignificance", label: "Historical significance", type: "textarea" },
-        { name: "whoKnows", label: "Who knows about it", type: "textarea" },
-        { name: "reliability", label: "Reliability of surviving accounts", type: "select", options: RELIABILITY_OPTIONS },
-        { name: "readerKnows", label: "Whether the reader knows about it", type: "select", options: READER_OPTIONS },
-        { name: "knowledge", label: "Knowledge classification", type: "select", options: KNOWLEDGE_OPTIONS },
-        { name: "description", label: "Description", type: "textarea" },
-        { name: "tags", label: "Tags (comma separated)", type: "text" },
-        { name: "image", label: "Image", type: "image" },
+        { name: "title", label: "Name", type: "text", required: true, desc: "Name of the event." },
+        { name: "date", label: "Date or approximate period", type: "text", desc: "Date or approximate period." },
+        { name: "sortKey", label: "Sort key (number)", type: "text", desc: "Number used to order events chronologically." },
+        { name: "era", label: "Historical era", type: "select", options: ["Pre-Orin Era","Orin Era","Aethren Era","Late Aethren Era","Great Burial","Post-Burial Era","Early Keeper Era","Medieval Era","Early Modern Era","Modern Era","Present Day","Other"], desc: "Historical era." },
+        { name: "location", label: "Location", type: "text", desc: "Location of the event." },
+        { name: "people", label: "People and factions involved", type: "textarea", desc: "People and factions involved." },
+        { name: "cause", label: "Cause", type: "textarea", desc: "Cause of the event." },
+        { name: "events", label: "Events", type: "textarea", desc: "What happened." },
+        { name: "consequences", label: "Consequences", type: "textarea", desc: "Consequences." },
+        { name: "historicalSignificance", label: "Historical significance", type: "textarea", desc: "Historical significance." },
+        { name: "whoKnows", label: "Who knows about it", type: "textarea", desc: "Who knows about the event." },
+        { name: "reliability", label: "Reliability of surviving accounts", type: "select", options: RELIABILITY_OPTIONS, desc: "How reliable surviving accounts are." },
+        { name: "readerKnows", label: "Whether the reader knows about it", type: "select", options: READER_OPTIONS, desc: "Whether the reader knows about it." },
+        { name: "knowledge", label: "Knowledge classification", type: "select", options: KNOWLEDGE_OPTIONS, desc: "Knowledge classification." },
+        { name: "description", label: "Description", type: "textarea", desc: "Full description." },
+        { name: "tags", label: "Tags (comma separated)", type: "text", desc: "Freeform tags." },
+        { name: "image", label: "Image", type: "image", desc: "Image for the event." },
         ...COMMON_TAIL,
       ],
       locations: [
-        { name: "name", label: "Name", type: "text", required: true },
-        { name: "coords", label: "Location and coordinates", type: "text" },
-        { name: "world", label: "World", type: "select", options: WORLD_OPTIONS },
-        { name: "era", label: "Historical era", type: "select", options: ["Pre-Orin Era","Orin Era","Aethren Era","Late Aethren Era","Great Burial","Post-Burial Era","Early Keeper Era","Medieval Era","Early Modern Era","Modern Era","Present Day","Other"] },
-        { name: "origin", label: "Origin and purpose", type: "textarea" },
-        { name: "physical", label: "Physical description", type: "textarea" },
-        { name: "architecture", label: "Architecture", type: "textarea" },
-        { name: "inhabitants", label: "Inhabitants", type: "textarea" },
-        { name: "historicalEvents", label: "Historical events", type: "textarea" },
-        { name: "magicalSignificance", label: "Magical significance", type: "textarea" },
-        { name: "access", label: "Access methods", type: "textarea" },
-        { name: "condition", label: "Current condition", type: "select", options: STATUS_OPTIONS },
-        { name: "connections", label: "Connections to other locations", type: "textarea" },
-        { name: "secrets", label: "Secrets and discoveries", type: "textarea" },
-        { name: "novelAppearance", label: "Appearance in the novel", type: "textarea" },
-        { name: "tags", label: "Tags (comma separated)", type: "text" },
-        { name: "image", label: "Image", type: "image" },
+        { name: "name", label: "Name", type: "text", required: true, desc: "Name of the location." },
+        { name: "coords", label: "Location and coordinates", type: "text", desc: "Location and coordinates." },
+        { name: "world", label: "World", type: "select", options: WORLD_OPTIONS, desc: "Which world the location belongs to." },
+        { name: "era", label: "Historical era", type: "select", options: ["Pre-Orin Era","Orin Era","Aethren Era","Late Aethren Era","Great Burial","Post-Burial Era","Early Keeper Era","Medieval Era","Early Modern Era","Modern Era","Present Day","Other"], desc: "Era the location belongs to." },
+        { name: "origin", label: "Origin and purpose", type: "textarea", desc: "Origin and purpose." },
+        { name: "physical", label: "Physical description", type: "textarea", desc: "Physical description." },
+        { name: "architecture", label: "Architecture", type: "textarea", desc: "Architecture." },
+        { name: "inhabitants", label: "Inhabitants", type: "textarea", desc: "Who lives there." },
+        { name: "historicalEvents", label: "Historical events", type: "textarea", desc: "Historical events that happened there." },
+        { name: "magicalSignificance", label: "Magical significance", type: "textarea", desc: "Magical significance." },
+        { name: "access", label: "Access methods", type: "textarea", desc: "How the location is reached." },
+        { name: "condition", label: "Current condition", type: "select", options: STATUS_OPTIONS, desc: "Current condition." },
+        { name: "connections", label: "Connections to other locations", type: "textarea", desc: "Connections to other places." },
+        { name: "secrets", label: "Secrets and discoveries", type: "textarea", desc: "Secrets and discoveries." },
+        { name: "novelAppearance", label: "Appearance in the novel", type: "textarea", desc: "Where the location appears in the novel." },
+        { name: "tags", label: "Tags (comma separated)", type: "text", desc: "Freeform tags." },
+        { name: "image", label: "Image", type: "image", desc: "Image for the location." },
         ...COMMON_TAIL,
       ],
       artefacts: [
-        { name: "name", label: "Name", type: "text", required: true },
-        { name: "origin", label: "Origin", type: "text" },
-        { name: "creator", label: "Creator", type: "text" },
-        { name: "creationDate", label: "Date of creation", type: "text" },
-        { name: "physical", label: "Physical description", type: "textarea" },
-        { name: "materials", label: "Materials", type: "text" },
-        { name: "function", label: "Function", type: "textarea" },
-        { name: "magicalProperties", label: "Magical properties", type: "textarea" },
-        { name: "limitations", label: "Limitations", type: "textarea" },
-        { name: "cost", label: "Cost of use", type: "textarea" },
-        { name: "history", label: "History", type: "textarea" },
-        { name: "previousOwners", label: "Previous owners", type: "textarea" },
-        { name: "currentLocation", label: "Current location", type: "text" },
-        { name: "plotSignificance", label: "Significance to the plot", type: "textarea" },
-        { name: "secrets", label: "Secrets and unknown properties", type: "textarea" },
-        { name: "tags", label: "Tags (comma separated)", type: "text" },
-        { name: "image", label: "Image", type: "image" },
+        { name: "name", label: "Name", type: "text", required: true, desc: "Name of the artefact." },
+        { name: "origin", label: "Origin", type: "text", desc: "Origin of the artefact." },
+        { name: "creator", label: "Creator", type: "text", desc: "Who created it." },
+        { name: "creationDate", label: "Date of creation", type: "text", desc: "When it was created." },
+        { name: "physical", label: "Physical description", type: "textarea", desc: "Physical description." },
+        { name: "materials", label: "Materials", type: "text", desc: "Materials used." },
+        { name: "function", label: "Function", type: "textarea", desc: "What it does." },
+        { name: "magicalProperties", label: "Magical properties", type: "textarea", desc: "Magical properties." },
+        { name: "limitations", label: "Limitations", type: "textarea", desc: "Limitations." },
+        { name: "cost", label: "Cost of use", type: "textarea", desc: "Cost of using it." },
+        { name: "history", label: "History", type: "textarea", desc: "History of the artefact." },
+        { name: "previousOwners", label: "Previous owners", type: "textarea", desc: "Previous owners." },
+        { name: "currentLocation", label: "Current location", type: "text", desc: "Where it is now." },
+        { name: "plotSignificance", label: "Significance to the plot", type: "textarea", desc: "Significance to the plot." },
+        { name: "secrets", label: "Secrets and unknown properties", type: "textarea", desc: "Secrets and unknown properties." },
+        { name: "tags", label: "Tags (comma separated)", type: "text", desc: "Freeform tags." },
+        { name: "image", label: "Image", type: "image", desc: "Image for the artefact." },
         ...COMMON_TAIL,
       ],
       organisations: [
-        { name: "name", label: "Name", type: "text", required: true },
-        { name: "foundingDate", label: "Founding date", type: "text" },
-        { name: "founder", label: "Founder", type: "text" },
-        { name: "purpose", label: "Purpose", type: "textarea" },
-        { name: "ideology", label: "Ideology", type: "textarea" },
-        { name: "leadership", label: "Leadership", type: "text" },
-        { name: "headquarters", label: "Headquarters", type: "text" },
-        { name: "structure", label: "Structure and hierarchy", type: "textarea" },
-        { name: "membership", label: "Membership", type: "textarea" },
-        { name: "recruitment", label: "Recruitment", type: "textarea" },
-        { name: "resources", label: "Resources", type: "textarea" },
-        { name: "powers", label: "Powers and capabilities", type: "textarea" },
-        { name: "territory", label: "Territory and influence", type: "textarea" },
-        { name: "allies", label: "Allies", type: "textarea" },
-        { name: "enemies", label: "Enemies", type: "textarea" },
-        { name: "divisions", label: "Internal divisions", type: "textarea" },
-        { name: "history", label: "Historical development", type: "textarea" },
-        { name: "objectives", label: "Current objectives", type: "textarea" },
-        { name: "secrets", label: "Secrets", type: "textarea" },
-        { name: "firstMemoryRelation", label: "Relationship with the First Memory", type: "textarea" },
-        { name: "tags", label: "Tags (comma separated)", type: "text" },
-        { name: "image", label: "Image", type: "image" },
+        { name: "name", label: "Name", type: "text", required: true, desc: "Name of the organisation." },
+        { name: "foundingDate", label: "Founding date", type: "text", desc: "Founding date." },
+        { name: "founder", label: "Founder", type: "text", desc: "Founder." },
+        { name: "purpose", label: "Purpose", type: "textarea", desc: "Purpose." },
+        { name: "ideology", label: "Ideology", type: "textarea", desc: "Ideology." },
+        { name: "leadership", label: "Leadership", type: "text", desc: "Leadership." },
+        { name: "headquarters", label: "Headquarters", type: "text", desc: "Headquarters." },
+        { name: "structure", label: "Structure and hierarchy", type: "textarea", desc: "Structure and hierarchy." },
+        { name: "membership", label: "Membership", type: "textarea", desc: "Membership." },
+        { name: "recruitment", label: "Recruitment", type: "textarea", desc: "Recruitment." },
+        { name: "resources", label: "Resources", type: "textarea", desc: "Resources." },
+        { name: "powers", label: "Powers and capabilities", type: "textarea", desc: "Powers and capabilities." },
+        { name: "territory", label: "Territory and influence", type: "textarea", desc: "Territory and influence." },
+        { name: "allies", label: "Allies", type: "textarea", desc: "Allies." },
+        { name: "enemies", label: "Enemies", type: "textarea", desc: "Enemies." },
+        { name: "divisions", label: "Internal divisions", type: "textarea", desc: "Internal divisions." },
+        { name: "history", label: "Historical development", type: "textarea", desc: "Historical development." },
+        { name: "objectives", label: "Current objectives", type: "textarea", desc: "Current objectives." },
+        { name: "secrets", label: "Secrets", type: "textarea", desc: "Secrets." },
+        { name: "firstMemoryRelation", label: "Relationship with the First Memory", type: "textarea", desc: "Relationship with the First Memory." },
+        { name: "tags", label: "Tags (comma separated)", type: "text", desc: "Freeform tags." },
+        { name: "image", label: "Image", type: "image", desc: "Image for the organisation." },
         ...COMMON_TAIL,
       ],
       lore: [
-        { name: "title", label: "Subject", type: "text", required: true },
-        { name: "period", label: "Historical period", type: "text" },
-        { name: "source", label: "Original source", type: "text" },
-        { name: "author", label: "Author or origin", type: "text" },
-        { name: "account", label: "Account or explanation", type: "textarea" },
-        { name: "reliability", label: "Reliability", type: "select", options: RELIABILITY_OPTIONS },
-        { name: "classification", label: "Knowledge classification", type: "select", options: KNOWLEDGE_OPTIONS },
-        { name: "contradictions", label: "Known contradictions", type: "textarea" },
-        { name: "whoKnows", label: "People who know the truth", type: "textarea" },
-        { name: "relevance", label: "Narrative relevance", type: "textarea" },
-        { name: "tags", label: "Tags (comma separated)", type: "text" },
+        { name: "title", label: "Subject", type: "text", required: true, desc: "Subject of the lore entry." },
+        { name: "period", label: "Historical period", type: "text", desc: "Historical period." },
+        { name: "source", label: "Original source", type: "text", desc: "Original source." },
+        { name: "author", label: "Author or origin", type: "text", desc: "Author or origin." },
+        { name: "account", label: "Account or explanation", type: "textarea", desc: "Account or explanation." },
+        { name: "reliability", label: "Reliability", type: "select", options: RELIABILITY_OPTIONS, desc: "Reliability of the account." },
+        { name: "classification", label: "Knowledge classification", type: "select", options: KNOWLEDGE_OPTIONS, desc: "Knowledge classification." },
+        { name: "contradictions", label: "Known contradictions", type: "textarea", desc: "Known contradictions." },
+        { name: "whoKnows", label: "People who know the truth", type: "textarea", desc: "People who know the truth." },
+        { name: "relevance", label: "Narrative relevance", type: "textarea", desc: "Narrative relevance." },
+        { name: "tags", label: "Tags (comma separated)", type: "text", desc: "Freeform tags." },
         ...COMMON_TAIL,
       ],
       arcs: [
-        { name: "title", label: "Title", type: "text", required: true },
-        { name: "status", label: "Status", type: "select", options: ARC_STATUS },
-        { name: "arcType", label: "Arc type", type: "select", options: ARC_TYPES },
-        { name: "theme", label: "Theme", type: "text" },
-        { name: "tone", label: "Tone", type: "text" },
-        { name: "promise", label: "Premise / Promise to reader", type: "textarea" },
-        { name: "summary", label: "Summary", type: "textarea" },
-        { name: "primaryChars", label: "Primary character(s)", type: "text" },
-        { name: "secondaryChars", label: "Secondary character(s)", type: "text" },
-        { name: "antagonist", label: "Antagonist / opposing force", type: "text" },
-        { name: "factions", label: "Factions / organisations involved", type: "text" },
-        { name: "locations", label: "Locations involved", type: "text" },
-        { name: "startingPoint", label: "Starting point", type: "textarea" },
-        { name: "incitingIncident", label: "Inciting incident", type: "textarea" },
-        { name: "keyBeats", label: "Key beats", type: "textarea" },
-        { name: "midpoint", label: "Midpoint", type: "textarea" },
-        { name: "crisis", label: "Crisis / lowest point", type: "textarea" },
-        { name: "climax", label: "Climax", type: "textarea" },
-        { name: "resolution", label: "Resolution", type: "textarea" },
-        { name: "endingState", label: "Ending state", type: "textarea" },
-        { name: "emotionalTrajectory", label: "Emotional trajectory", type: "text" },
-        { name: "stakes", label: "What is at risk", type: "textarea" },
-        { name: "escalation", label: "Escalation", type: "textarea" },
-        { name: "obstacles", label: "Obstacles / complications", type: "textarea" },
-        { name: "tickingClock", label: "Ticking clock", type: "text" },
-        { name: "costOfFailure", label: "Cost of failure", type: "textarea" },
-        { name: "setupPayoff", label: "Setup / payoff", type: "textarea" },
-        { name: "openThreads", label: "Open threads", type: "textarea" },
-        { name: "readerKnowledge", label: "Reader knowledge", type: "textarea" },
-        { name: "whoKnows", label: "Who knows what", type: "textarea" },
-        { name: "linkedCharacters", label: "Linked characters", type: "text" },
-        { name: "linkedEvents", label: "Linked events", type: "text" },
-        { name: "linkedLocations", label: "Linked locations", type: "text" },
-        { name: "linkedArtefacts", label: "Linked artefacts", type: "text" },
-        { name: "linkedLore", label: "Linked lore", type: "text" },
-        { name: "linkedOrganisations", label: "Linked organisations", type: "text" },
-        { name: "linkedArcs", label: "Linked arcs", type: "text" },
-        { name: "tags", label: "Tags (comma separated)", type: "text" },
+        { name: "title", label: "Title", type: "text", required: true, desc: "Title of the story arc." },
+        { name: "status", label: "Status", type: "select", options: ARC_STATUS, desc: "Status of the arc." },
+        { name: "arcType", label: "Arc type", type: "select", options: ARC_TYPES, desc: "Type of arc." },
+        { name: "theme", label: "Theme", type: "text", desc: "Theme of the arc." },
+        { name: "tone", label: "Tone", type: "text", desc: "Tone of the arc." },
+        { name: "promise", label: "Premise / Promise to reader", type: "textarea", desc: "The question or expectation this arc sets up." },
+        { name: "summary", label: "Summary", type: "textarea", desc: "Short summary of the arc." },
+        { name: "primaryChars", label: "Primary character(s)", type: "text", desc: "Characters who drive this arc." },
+        { name: "secondaryChars", label: "Secondary character(s)", type: "text", desc: "Characters who are affected or involved." },
+        { name: "antagonist", label: "Antagonist / opposing force", type: "text", desc: "Who or what pushes against the arc." },
+        { name: "factions", label: "Factions / organisations involved", type: "text", desc: "Factions involved in the arc." },
+        { name: "locations", label: "Locations involved", type: "text", desc: "Locations involved in the arc." },
+        { name: "startingPoint", label: "Starting point", type: "textarea", desc: "Where the arc begins." },
+        { name: "incitingIncident", label: "Inciting incident", type: "textarea", desc: "What kicks the arc into motion." },
+        { name: "keyBeats", label: "Key beats", type: "textarea", desc: "Major turning points or escalations." },
+        { name: "midpoint", label: "Midpoint", type: "textarea", desc: "The shift that changes the arc's direction or stakes." },
+        { name: "crisis", label: "Crisis / lowest point", type: "textarea", desc: "The moment things fall apart or force a choice." },
+        { name: "climax", label: "Climax", type: "textarea", desc: "The decisive confrontation or turning point." },
+        { name: "resolution", label: "Resolution", type: "textarea", desc: "How the arc lands." },
+        { name: "endingState", label: "Ending state", type: "textarea", desc: "Where things stand when the arc closes." },
+        { name: "emotionalTrajectory", label: "Emotional trajectory", type: "text", desc: "The feeling curve across the arc." },
+        { name: "stakes", label: "What is at risk", type: "textarea", desc: "What the character(s) stand to lose." },
+        { name: "escalation", label: "Escalation", type: "textarea", desc: "How pressure increases across the arc." },
+        { name: "obstacles", label: "Obstacles / complications", type: "textarea", desc: "What stands in the way." },
+        { name: "tickingClock", label: "Ticking clock", type: "text", desc: "Any deadline or time pressure." },
+        { name: "costOfFailure", label: "Cost of failure", type: "textarea", desc: "What happens if the arc's goal is not achieved." },
+        { name: "setupPayoff", label: "Setup / payoff", type: "textarea", desc: "What was planted earlier that pays off here." },
+        { name: "openThreads", label: "Open threads", type: "textarea", desc: "What this arc leaves unresolved for later." },
+        { name: "readerKnowledge", label: "Reader knowledge", type: "textarea", desc: "What the reader knows at the end." },
+        { name: "whoKnows", label: "Who knows what", type: "textarea", desc: "Any secrets revealed or still hidden." },
+        { name: "linkedCharacters", label: "Linked characters", type: "text", desc: "Characters connected to this arc." },
+        { name: "linkedEvents", label: "Linked events", type: "text", desc: "Events connected to this arc." },
+        { name: "linkedLocations", label: "Linked locations", type: "text", desc: "Locations connected to this arc." },
+        { name: "linkedArtefacts", label: "Linked artefacts", type: "text", desc: "Artefacts connected to this arc." },
+        { name: "linkedLore", label: "Linked lore", type: "text", desc: "Lore entries connected to this arc." },
+        { name: "linkedOrganisations", label: "Linked organisations", type: "text", desc: "Organisations connected to this arc." },
+        { name: "linkedArcs", label: "Linked arcs", type: "text", desc: "Other arcs this one intersects with." },
+        { name: "tags", label: "Tags (comma separated)", type: "text", desc: "Freeform tags." },
         ...COMMON_TAIL,
       ],
       notes: [
-        { name: "title", label: "Title", type: "text", required: true },
-        { name: "tags", label: "Tags (comma separated)", type: "text" },
-        { name: "body", label: "Body", type: "textarea" },
+        { name: "title", label: "Title", type: "text", required: true, desc: "Title of the note." },
+        { name: "tags", label: "Tags (comma separated)", type: "text", desc: "Freeform tags." },
+        { name: "body", label: "Body", type: "textarea", desc: "Full body of the note." },
         ...COMMON_TAIL,
       ],
     };
+
+    const WIKI_FIELDS = [
+      { name: "title", label: "Title", desc: "Title of the Wiki entry." },
+      { name: "category", label: "Category", desc: "Wiki category: History, Factions, Lore, Culture, Items, Ecology, Locations, Families." },
+      { name: "refinement", label: "Refinement", desc: "A more specific type within the category." },
+      { name: "group", label: "Group", desc: "Freeform group name for organising related entries." },
+      { name: "tags", label: "Tags", desc: "Freeform tags for searching." },
+      { name: "aliases", label: "Aliases", desc: "Alternative names and titles." },
+      { name: "links", label: "Linked records", desc: "References to records in other sections (Characters, Locations, Artefacts, Organisations, Events, Lore, Worlds, Arcs, Notes)." },
+      { name: "attributes", label: "Attributes", desc: "Custom attributes for this entry, as text values or tag chips." },
+      { name: "summary", label: "Summary", desc: "Freeform summary of the entry." },
+      { name: "image", label: "Image", desc: "Portrait or illustration for the entry." },
+    ];
 
     const TEMPLATES = [
       { label: "World Overview", store: "worlds", seed: { category: "World Overview", canon: "Provisional" } },
@@ -704,6 +734,31 @@
       toast._t = setTimeout(() => el.classList.add("hidden"), 2200);
     }
 
+    function openDefs(store) {
+      const list = document.getElementById("defs-list");
+      const title = document.getElementById("defs-title");
+      list.innerHTML = "";
+      let fields = SCHEMAS[store] || WIKI_FIELDS;
+      title.textContent = "Field definitions — " + (store === "worlds" ? "Worlds" : store.charAt(0).toUpperCase() + store.slice(1));
+      for (const f of fields) {
+        const row = document.createElement("div");
+        row.className = "defs-row";
+        const nm = document.createElement("div");
+        nm.className = "defs-name";
+        nm.textContent = f.label || f.name;
+        const ds = document.createElement("div");
+        ds.className = "defs-desc";
+        ds.textContent = f.desc || "—";
+        row.appendChild(nm);
+        row.appendChild(ds);
+        list.appendChild(row);
+      }
+      document.getElementById("defs-modal").classList.remove("hidden");
+    }
+    document.getElementById("defs-close").addEventListener("click", () => {
+      document.getElementById("defs-modal").classList.add("hidden");
+    });
+
     (function() {
       const saved = localStorage.getItem("qc-theme") || "light";
       document.documentElement.setAttribute("data-theme", saved);
@@ -805,6 +860,28 @@
         addBtn.style.display = "none";
         templateBtn.style.display = "none";
         await renderFavourites(area);
+      }
+
+      if (["worlds","characters","events","locations","artefacts","organisations","lore","arcs","notes","wiki"].includes(state.view)) {
+        const defsBtn = document.createElement("button");
+        defsBtn.className = "defs-btn";
+        defsBtn.type = "button";
+        defsBtn.textContent = "? Field definitions";
+        defsBtn.addEventListener("click", () => openDefs(state.view));
+        area.appendChild(defsBtn);
+        const wrap = document.createElement("div");
+        wrap.id = "view-body";
+        area.appendChild(wrap);
+        const existing = area.firstChild ? area.children[area.children.length - 2] : null;
+        area.appendChild(wrap);
+        if (state.view === "events") {
+          await renderTimeline(wrap);
+        } else if (state.view === "wiki") {
+          await renderWiki(wrap);
+        } else {
+          await renderGrid(state.view, wrap);
+        }
+        return;
       }
     }
 
@@ -1180,6 +1257,140 @@
       document.body.appendChild(overlay);
     }
 
+    function openWikiView(item) {
+      const overlay = document.createElement("div");
+      overlay.className = "modal";
+      overlay.style.zIndex = "160";
+
+      const content = document.createElement("div");
+      content.className = "modal-content";
+
+      const header = document.createElement("div");
+      header.className = "modal-header";
+      const h3 = document.createElement("h3");
+      h3.textContent = item.title || "(Untitled)";
+      header.appendChild(h3);
+
+      const headerBtns = document.createElement("div");
+      headerBtns.style.display = "flex";
+      headerBtns.style.gap = "0.4rem";
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "btn";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => {
+        overlay.remove();
+        openWikiEditor(item);
+      });
+      headerBtns.appendChild(editBtn);
+
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "icon-btn";
+      closeBtn.textContent = "✕";
+      closeBtn.addEventListener("click", () => overlay.remove());
+      headerBtns.appendChild(closeBtn);
+
+      header.appendChild(headerBtns);
+      content.appendChild(header);
+
+      const body = document.createElement("div");
+      body.style.padding = "1.25rem";
+
+      if (item.image) {
+        const img = document.createElement("div");
+        img.className = "card-image";
+        img.style.backgroundImage = `url("${item.image}")`;
+        img.style.marginBottom = "1rem";
+        body.appendChild(img);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "tag-row";
+      meta.style.marginBottom = "1rem";
+      const catTag = document.createElement("span");
+      catTag.className = "tag cat";
+      catTag.textContent = (WIKI_CATS.find(c => c.id === item.category) || WIKI_CATS[0]).label;
+      meta.appendChild(catTag);
+      if (item.refinement) {
+        const s = document.createElement("span");
+        s.className = "tag";
+        s.textContent = item.refinement;
+        meta.appendChild(s);
+      }
+      (item.tags || []).forEach(t => {
+        const s = document.createElement("span");
+        s.className = "tag";
+        s.textContent = t;
+        meta.appendChild(s);
+      });
+      if (meta.children.length) body.appendChild(meta);
+
+      if (item.summary) {
+        const div = document.createElement("div");
+        div.className = "summary-view";
+        div.innerHTML = renderMarkdown(item.summary);
+        body.appendChild(div);
+      }
+
+      if (Array.isArray(item.attributes) && item.attributes.length) {
+        const k = document.createElement("div");
+        k.className = "kicker";
+        k.textContent = "ATTRIBUTES";
+        body.appendChild(k);
+        for (const attr of item.attributes) {
+          const row = document.createElement("div");
+          row.className = "attr-row";
+          const nm = document.createElement("div");
+          nm.className = "attr-name";
+          nm.textContent = attr.name || "";
+          row.appendChild(nm);
+          if (attr.type === "tags") {
+            const wrap = document.createElement("div");
+            wrap.className = "attr-chips";
+            (attr.items || []).forEach(t => {
+              const c = document.createElement("span");
+              c.className = "chip-sm";
+              c.textContent = t;
+              wrap.appendChild(c);
+            });
+            row.appendChild(wrap);
+          } else {
+            const v = document.createElement("div");
+            v.style.fontStyle = "italic";
+            v.style.whiteSpace = "pre-wrap";
+            v.textContent = attr.value || "";
+            row.appendChild(v);
+          }
+          body.appendChild(row);
+        }
+      }
+
+      if (Array.isArray(item.links) && item.links.length) {
+        const k = document.createElement("div");
+        k.className = "kicker";
+        k.textContent = "LINKED RECORDS";
+        body.appendChild(k);
+        const lrow = document.createElement("div");
+        lrow.className = "tag-row";
+        for (const lk of item.links) {
+          const chip = document.createElement("span");
+          chip.className = "link-chip";
+          chip.textContent = lk.title;
+          chip.addEventListener("click", async () => {
+            const rec = await dbGet(lk.section, lk.id);
+            if (rec) openRecordView(rec, lk.section);
+            else toast("Linked record missing");
+          });
+          lrow.appendChild(chip);
+        }
+        body.appendChild(lrow);
+      }
+
+      content.appendChild(body);
+      overlay.appendChild(content);
+      document.body.appendChild(overlay);
+    }
+
     function openCharacterView(item) {
       currentStore = "characters";
       openRecordView(item, "characters");
@@ -1522,8 +1733,26 @@
       for (const it of items) {
         const card = document.createElement("div");
         card.className = "card";
-        card.style.cursor = "pointer";
-        card.addEventListener("click", () => openWikiEditor(it));
+
+        const head = document.createElement("div");
+        head.className = "card-head";
+        const title = document.createElement("h3");
+        title.textContent = it.title || "(Untitled)";
+        head.appendChild(title);
+
+        const star = document.createElement("button");
+        star.className = "star-btn" + (it.favourite ? " active" : "");
+        star.title = it.favourite ? "Unpin" : "Pin to Favourites";
+        star.textContent = "★";
+        star.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          it.favourite = !it.favourite;
+          await dbPut("wiki", it);
+          renderView();
+          toast(it.favourite ? "Pinned" : "Unpinned");
+        });
+        head.appendChild(star);
+        card.appendChild(head);
 
         if (it.image) {
           const img = document.createElement("div");
@@ -1531,10 +1760,6 @@
           img.style.backgroundImage = `url("${it.image}")`;
           card.appendChild(img);
         }
-
-        const title = document.createElement("h3");
-        title.textContent = it.title || "(Untitled)";
-        card.appendChild(title);
 
         const row = document.createElement("div");
         row.className = "tag-row";
@@ -1560,17 +1785,42 @@
             chip.addEventListener("click", async (e) => {
               e.stopPropagation();
               const rec = await dbGet(lk.section, lk.id);
-              if (rec) {
-                openRecordView(rec, lk.section);
-              } else {
-                toast("Linked record missing");
-              }
+              if (rec) openRecordView(rec, lk.section);
+              else toast("Linked record missing");
             });
             lrow.appendChild(chip);
           }
           card.appendChild(lrow);
         }
 
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const viewBtn = document.createElement("button");
+        viewBtn.className = "btn";
+        viewBtn.textContent = "View";
+        viewBtn.addEventListener("click", () => openWikiView(it));
+        actions.appendChild(viewBtn);
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "btn";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", () => openWikiEditor(it));
+        actions.appendChild(editBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn danger";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", async () => {
+          if (confirm(`Delete "${it.title || "this entry"}"?`)) {
+            await dbDelete("wiki", it.id);
+            renderView();
+            toast("Deleted");
+          }
+        });
+        actions.appendChild(delBtn);
+
+        card.appendChild(actions);
         grid.appendChild(card);
       }
     }
@@ -1780,11 +2030,8 @@
               return;
             }
             const rec = await dbGet(lk.section, lk.id);
-            if (rec) {
-              openRecordView(rec, lk.section);
-            } else {
-              toast("Linked record missing");
-            }
+            if (rec) openRecordView(rec, lk.section);
+            else toast("Linked record missing");
           });
           linksRow.appendChild(chip);
         });
@@ -2012,12 +2259,18 @@
           const viewBtn = document.createElement("button");
           viewBtn.className = "btn";
           viewBtn.textContent = "View";
-          viewBtn.addEventListener("click", () => openRecordView(it, store));
+          viewBtn.addEventListener("click", () => {
+            if (store === "wiki") openWikiView(it);
+            else openRecordView(it, store);
+          });
           actions.appendChild(viewBtn);
           const editBtn = document.createElement("button");
           editBtn.className = "btn";
           editBtn.textContent = "Edit";
-          editBtn.addEventListener("click", () => openModal(store, it));
+          editBtn.addEventListener("click", () => {
+            if (store === "wiki") openWikiEditor(it);
+            else openModal(store, it);
+          });
           actions.appendChild(editBtn);
           card.appendChild(actions);
           grid.appendChild(card);
