@@ -303,13 +303,65 @@
       { name: "continuity", label: "Continuity notes", type: "textarea" },
     ];
 
-    const WORLD_GROUPS = [
-      { title: "Overview", keys: ["category","genre","setting","atmosphere","premise","theme","tagline","perspective"] },
-      { title: "Cosmology & Reality", keys: ["worldRelationship","principles","natureOfReality","memoryIdentity","structure"] },
-      { title: "Mystery & Conflict", keys: ["historicalMystery","presentConflict"] },
-      { title: "Summary & Description", keys: ["summary","details"] },
-      { title: "Canon & Continuity", keys: ["canon","status","established","unresolved","continuity"] },
-    ];
+    const VIEW_GROUPS = {
+      worlds: [
+        { title: "Overview", keys: ["category","genre","setting","atmosphere","premise","theme","tagline","perspective"] },
+        { title: "Cosmology & Reality", keys: ["worldRelationship","principles","natureOfReality","memoryIdentity","structure"] },
+        { title: "Mystery & Conflict", keys: ["historicalMystery","presentConflict"] },
+        { title: "Summary & Description", keys: ["summary","details"] },
+        { title: "Canon & Continuity", keys: ["canon","status","established","unresolved","continuity"] },
+      ],
+      characters: [
+        { title: "Demographics", keys: ["altNames","age","birthDate","birthPlace","gender","species","civilisation","country","occupation","position","language"] },
+        { title: "Backstory & Motivation", keys: ["backstory","family","goal","trauma","obsession","motivation","conflict"] },
+        { title: "Traits & Personality", keys: ["personality","mbti","traits","strengths","weaknesses","archetype","greatestFear","secrets","arc","fate","narrativeSignificance"] },
+        { title: "Abilities & Knowledge", keys: ["skills","magicalAbilities","knowledge"] },
+        { title: "Physical Appearance", keys: ["appearance","height","weight","build","eyeColor","hairColor","clothing","expression","posture","tics","voice","scent","aesthetic"] },
+        { title: "Canon & Continuity", keys: ["canon","status","established","unresolved","continuity"] },
+      ],
+      organisations: [
+        { title: "Identity", keys: ["foundingDate","founder","purpose","ideology","leadership","headquarters"] },
+        { title: "Structure", keys: ["structure","membership","recruitment","divisions"] },
+        { title: "Power & Influence", keys: ["resources","powers","territory","allies","enemies","objectives"] },
+        { title: "History & Secrets", keys: ["history","secrets","firstMemoryRelation"] },
+        { title: "Canon & Continuity", keys: ["canon","status","established","unresolved","continuity"] },
+      ],
+      locations: [
+        { title: "Identity", keys: ["coords","world","era","origin"] },
+        { title: "Description", keys: ["physical","architecture","inhabitants"] },
+        { title: "History & Significance", keys: ["historicalEvents","magicalSignificance","novelAppearance"] },
+        { title: "Access & Condition", keys: ["access","condition","connections","secrets"] },
+        { title: "Canon & Continuity", keys: ["canon","status","established","unresolved","continuity"] },
+      ],
+      artefacts: [
+        { title: "Identity", keys: ["origin","creator","creationDate","materials"] },
+        { title: "Description", keys: ["physical","function","magicalProperties","limitations","cost"] },
+        { title: "History & Ownership", keys: ["history","previousOwners","currentLocation","plotSignificance"] },
+        { title: "Secrets", keys: ["secrets"] },
+        { title: "Canon & Continuity", keys: ["canon","status","established","unresolved","continuity"] },
+      ],
+      lore: [
+        { title: "Source", keys: ["period","source","author"] },
+        { title: "Account", keys: ["account"] },
+        { title: "Reliability & Truth", keys: ["reliability","classification","contradictions","whoKnows","relevance"] },
+        { title: "Canon & Continuity", keys: ["canon","status","established","unresolved","continuity"] },
+      ],
+      events: [
+        { title: "Identity", keys: ["date","era","location","people"] },
+        { title: "Event", keys: ["cause","events","consequences","historicalSignificance"] },
+        { title: "Knowledge", keys: ["whoKnows","reliability","readerKnows","knowledge"] },
+        { title: "Description", keys: ["description"] },
+        { title: "Canon & Continuity", keys: ["canon","status","established","unresolved","continuity"] },
+      ],
+      arcs: [
+        { title: "Arc", keys: ["status","summary"] },
+        { title: "Canon & Continuity", keys: ["canon","established","unresolved","continuity"] },
+      ],
+      notes: [
+        { title: "Note", keys: ["body"] },
+        { title: "Canon & Continuity", keys: ["canon","established","unresolved","continuity"] },
+      ],
+    };
 
     const SCHEMAS = {
       worlds: [
@@ -722,7 +774,7 @@
       title.textContent = item.name || item.title || "(Untitled)";
       if (showView) {
         title.style.cursor = "pointer";
-        title.addEventListener("click", () => openRecordView(item));
+        title.addEventListener("click", () => openRecordView(item, store));
       }
       head.appendChild(title);
 
@@ -746,7 +798,7 @@
         img.style.backgroundImage = `url("${item.image}")`;
         if (showView) {
           img.style.cursor = "pointer";
-          img.addEventListener("click", () => openRecordView(item));
+          img.addEventListener("click", () => openRecordView(item, store));
         }
         card.appendChild(img);
       }
@@ -799,7 +851,7 @@
         const viewBtn = document.createElement("button");
         viewBtn.className = "btn";
         viewBtn.textContent = "View";
-        viewBtn.addEventListener("click", () => openRecordView(item));
+        viewBtn.addEventListener("click", () => openRecordView(item, store));
         actions.appendChild(viewBtn);
       }
 
@@ -840,8 +892,7 @@
         return;
       }
 
-      const showView = store === "characters" || store === "worlds";
-      items.forEach(item => grid.appendChild(makeCard(store, item, showView)));
+      items.forEach(item => grid.appendChild(makeCard(store, item, true)));
     }
 
     async function renderTimeline(container) {
@@ -878,6 +929,8 @@
         head.className = "tl-head";
         const h4 = document.createElement("h4");
         h4.textContent = ev.title || "(Untitled event)";
+        h4.style.cursor = "pointer";
+        h4.addEventListener("click", () => openRecordView(ev, "events"));
         head.appendChild(h4);
 
         const right = document.createElement("div");
@@ -925,7 +978,7 @@
         const viewBtn = document.createElement("button");
         viewBtn.className = "btn";
         viewBtn.textContent = "View";
-        viewBtn.addEventListener("click", () => openRecordView(ev));
+        viewBtn.addEventListener("click", () => openRecordView(ev, "events"));
         actions.appendChild(viewBtn);
         const editBtn = document.createElement("button");
         editBtn.className = "btn";
@@ -959,7 +1012,10 @@
       return hay.includes(state.search);
     }
 
-    function openRecordView(item) {
+    function openRecordView(item, store) {
+      const storeKey = store || currentStore || (item.category ? "worlds" : "characters");
+      const groups = VIEW_GROUPS[storeKey] || VIEW_GROUPS.characters;
+
       const overlay = document.createElement("div");
       overlay.className = "modal";
       overlay.style.zIndex = "150";
@@ -982,7 +1038,7 @@
       editBtn.textContent = "Edit";
       editBtn.addEventListener("click", () => {
         overlay.remove();
-        openModal(currentStore || (item.category ? "worlds" : "characters"), item);
+        openModal(storeKey, item);
       });
       headerBtns.appendChild(editBtn);
 
@@ -1006,15 +1062,6 @@
         body.appendChild(img);
       }
 
-      const isWorld = !!item.genre || !!item.premise || item.category === "World Overview" || item.category === "Cosmology";
-      const groups = isWorld ? WORLD_GROUPS : [
-        { title: "Demographics", keys: ["age","birthDate","birthPlace","gender","species","civilisation","country","occupation","position","language"] },
-        { title: "Backstory & Motivation", keys: ["backstory","family","goal","trauma","obsession","motivation","conflict"] },
-        { title: "Traits & Personality", keys: ["personality","mbti","traits","strengths","weaknesses","archetype","greatestFear","secrets","arc","fate","narrativeSignificance"] },
-        { title: "Abilities & Knowledge", keys: ["skills","magicalAbilities","knowledge"] },
-        { title: "Physical Appearance", keys: ["appearance","height","weight","build","eyeColor","hairColor","clothing","expression","posture","tics","voice","scent","aesthetic"] },
-      ];
-
       for (const grp of groups) {
         const filled = grp.keys.filter(k => {
           const v = item[k];
@@ -1035,7 +1082,7 @@
         sec.appendChild(secTitle);
 
         for (const k of filled) {
-          const fieldDef = (isWorld ? SCHEMAS.worlds : SCHEMAS.characters).find(f => f.name === k);
+          const fieldDef = (SCHEMAS[storeKey] || SCHEMAS.characters).find(f => f.name === k);
           const lblText = fieldDef ? fieldDef.label : k;
           const val = item[k];
 
@@ -1082,7 +1129,7 @@
 
     function openCharacterView(item) {
       currentStore = "characters";
-      openRecordView(item);
+      openRecordView(item, "characters");
     }
 
     async function renderManuscript(container) {
@@ -1461,8 +1508,7 @@
               e.stopPropagation();
               const rec = await dbGet(lk.section, lk.id);
               if (rec) {
-                if (lk.section === "characters") openCharacterView(rec);
-                else openModal(lk.section, rec);
+                openRecordView(rec, lk.section);
               } else {
                 toast("Linked record missing");
               }
@@ -1682,8 +1728,7 @@
             }
             const rec = await dbGet(lk.section, lk.id);
             if (rec) {
-              if (lk.section === "characters") openCharacterView(rec);
-              else openModal(lk.section, rec);
+              openRecordView(rec, lk.section);
             } else {
               toast("Linked record missing");
             }
@@ -1911,6 +1956,11 @@
           card.appendChild(title);
           const actions = document.createElement("div");
           actions.className = "card-actions";
+          const viewBtn = document.createElement("button");
+          viewBtn.className = "btn";
+          viewBtn.textContent = "View";
+          viewBtn.addEventListener("click", () => openRecordView(it, store));
+          actions.appendChild(viewBtn);
           const editBtn = document.createElement("button");
           editBtn.className = "btn";
           editBtn.textContent = "Edit";
