@@ -137,7 +137,6 @@
     .ref-block { margin-top:1.25rem; padding-top:0.75rem; border-top:1px solid var(--border); }
     .ref-label { font-size:0.72rem; font-weight:bold; letter-spacing:1px; text-transform:uppercase; color:var(--brass); margin-bottom:0.4rem; }
 
-    /* Timeline era grouping */
     .era-group { margin-bottom:0.5rem; }
     .era-header {
       display:flex; justify-content:space-between; align-items:center; gap:0.5rem;
@@ -155,7 +154,6 @@
       background:var(--paper-2); color:var(--ink);
     }
 
-    /* Reorder controls */
     .reorder-row { display:flex; gap:0.25rem; }
     .reorder-btn {
       background:transparent; border:1px solid var(--border); border-radius:var(--radius-sm);
@@ -165,13 +163,11 @@
     .reorder-btn:hover { border-color:var(--brass); color:var(--brass); }
     .reorder-btn:disabled { opacity:0.35; cursor:default; }
 
-    /* Sort bar */
     .sort-bar { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem; flex-wrap:wrap; font-size:0.85rem; color:var(--ink-soft); }
     .sort-bar select { font-family:inherit; font-size:0.9rem; padding:0.35rem 0.55rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--paper-2); color:var(--ink); }
 
-    /* Relationship visual picker */
     .rel-picker-row {
-      display:grid; grid-template-columns:1fr auto; gap:0.4rem; align-items:center;
+      display:grid; grid-template-columns:1fr auto auto; gap:0.4rem; align-items:center;
       padding:0.35rem 0.5rem; border:1px solid var(--border); border-radius:var(--radius-sm);
       background:var(--paper); margin-bottom:0.35rem;
     }
@@ -189,6 +185,51 @@
     .rel-existing button {
       background:transparent; border:none; cursor:pointer; color:var(--danger); font-size:1rem;
     }
+
+    /* Manuscript rich-text editor */
+    .ms-toolbar {
+      display:flex; flex-wrap:wrap; gap:0.35rem;
+      padding:0.5rem 0.75rem;
+      background:var(--paper-2);
+      border-bottom:1px solid var(--border);
+      position:sticky; top:57px; z-index:4;
+    }
+    .ms-tb-btn {
+      background:var(--paper); border:1px solid var(--border);
+      border-radius:var(--radius-sm);
+      padding:0.3rem 0.55rem; font-family:inherit; font-size:0.82rem;
+      color:var(--ink); cursor:pointer; min-width:32px;
+    }
+    .ms-tb-btn:hover { border-color:var(--brass); }
+    .ms-tb-btn.active { background:var(--brass); border-color:var(--brass); color:#1f2a44; }
+    .ms-tb-sep { width:1px; background:var(--border); margin:0.2rem 0.2rem; }
+    .ms-tb-select {
+      font-family:inherit; font-size:0.82rem; padding:0.3rem 0.5rem;
+      border:1px solid var(--border); border-radius:var(--radius-sm);
+      background:var(--paper); color:var(--ink);
+    }
+    .ms-richtext {
+      width:100%;
+      min-height:55vh;
+      background:var(--paper-2);
+      border:1px solid var(--border);
+      border-radius:var(--radius-sm);
+      padding:1rem;
+      color:var(--ink);
+      font-family:Georgia, "Times New Roman", serif;
+      font-size:1.05rem;
+      line-height:1.65;
+      outline:none;
+      white-space:pre-wrap;
+      overflow-y:auto;
+    }
+    .ms-richtext:focus { border-color:var(--brass); }
+    .ms-richtext h1 { font-size:1.6rem; margin:0.6em 0 0.4em; }
+    .ms-richtext h2 { font-size:1.35rem; margin:0.6em 0 0.4em; }
+    .ms-richtext h3 { font-size:1.18rem; margin:0.5em 0 0.35em; }
+    .ms-richtext p { margin:0.4em 0; }
+    .ms-richtext mark { background:#f5d76e; color:var(--ink); padding:0 0.15em; border-radius:2px; }
+    [data-theme="dark"] .ms-richtext mark { background:#b08d57; color:#1f2a44; }
 
     @media (max-width:780px) {
       .layout { flex-direction:column; }
@@ -950,8 +991,7 @@
         optAll.value = "all";
         optAll.textContent = "All eras";
         eraSel.appendChild(optAll);
-        const eras = ERA_OPTIONS;
-        for (const e of eras) {
+        for (const e of ERA_OPTIONS) {
           const o = document.createElement("option");
           o.value = e;
           o.textContent = e;
@@ -1371,7 +1411,6 @@
       };
 
       if (state.eraView === "all") {
-        const eraOrder = ERA_OPTIONS;
         const groups = new Map();
         for (const ev of all) {
           const key = ev.era || "Other";
@@ -1379,7 +1418,7 @@
           groups.get(key).push(ev);
         }
 
-        for (const era of eraOrder) {
+        for (const era of ERA_OPTIONS) {
           if (!groups.has(era)) continue;
           const evs = groups.get(era);
           sortChrono(evs);
@@ -1748,6 +1787,7 @@
           partTitle: name.trim(),
           chapterTitle: "Chapter 1",
           body: "",
+          bodyHtml: "",
           links: [],
           order: chapters.length,
           createdAt: Date.now(),
@@ -1795,6 +1835,7 @@
             partTitle,
             chapterTitle: `Chapter ${chs.length + 1}`,
             body: "",
+            bodyHtml: "",
             links: [],
             order: chapters.length,
             createdAt: Date.now(),
@@ -1811,7 +1852,8 @@
           row.className = "recent-item";
           row.style.cursor = "pointer";
           const left = document.createElement("span");
-          left.textContent = `${ch.chapterTitle || "(Untitled chapter)"} — ${wordCount(ch.body || "")} words`;
+          const text = (ch.bodyHtml || ch.body || "").replace(/<[^>]+>/g, " ");
+          left.textContent = `${ch.chapterTitle || "(Untitled chapter)"} — ${wordCount(text)} words`;
           row.appendChild(left);
           row.addEventListener("click", () => openManuscriptEditor(ch));
           partDiv.appendChild(row);
@@ -1898,6 +1940,43 @@
       document.body.appendChild(overlay);
     }
 
+    function applyFormat(editor, command, value) {
+      editor.focus();
+      try {
+        document.execCommand(command, false, value || null);
+      } catch (e) {
+        // fallback: wrap selection
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount && !sel.isCollapsed) {
+          const range = sel.getRangeAt(0);
+          const span = document.createElement("span");
+          if (command === "bold") span.style.fontWeight = "bold";
+          else if (command === "italic") span.style.fontStyle = "italic";
+          else if (command === "underline") span.style.textDecoration = "underline";
+          else if (command === "hiliteColor" || command === "backColor") span.style.backgroundColor = value || "#f5d76e";
+          else if (command === "fontName") span.style.fontFamily = value || "Georgia";
+          else if (command === "fontSize") span.style.fontSize = value || "1.2em";
+          range.surroundContents(span);
+        }
+      }
+    }
+
+    function insertHeading(editor, tag) {
+      editor.focus();
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      const text = range.toString() || "Heading";
+      const h = document.createElement(tag);
+      h.textContent = text;
+      range.deleteContents();
+      range.insertNode(h);
+      range.setStartAfter(h);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
     function openManuscriptEditor(chapter) {
       const overlay = document.createElement("div");
       overlay.className = "entry-screen";
@@ -1922,7 +2001,15 @@
       closeBtn.className = "pill-btn";
       closeBtn.textContent = "✕";
       closeBtn.addEventListener("click", () => {
-        dbPut("manuscript", { ...chapter, chapterTitle: titleInput.value || "Untitled", body: textarea.value, links: chapter.links || [], updatedAt: Date.now() }).then(() => {
+        const html = editor.innerHTML;
+        dbPut("manuscript", {
+          ...chapter,
+          chapterTitle: titleInput.value || "Untitled",
+          bodyHtml: html,
+          body: html,
+          links: chapter.links || [],
+          updatedAt: Date.now()
+        }).then(() => {
           overlay.remove();
           renderView();
         });
@@ -1931,18 +2018,88 @@
       top.appendChild(right);
       overlay.appendChild(top);
 
+      const toolbar = document.createElement("div");
+      toolbar.className = "ms-toolbar";
+
+      const mk = (label, cmd, val, tip) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ms-tb-btn";
+        b.textContent = label;
+        b.title = tip || label;
+        b.addEventListener("click", () => applyFormat(editor, cmd, val));
+        toolbar.appendChild(b);
+      };
+
+      mk("B", "bold", null, "Bold");
+      mk("I", "italic", null, "Italic");
+      mk("U", "underline", null, "Underline");
+      mk("H2", "formatBlock", "H2", "Chapter heading (larger)");
+      mk("H3", "formatBlock", "H3", "Subheading (medium)");
+      mk("P", "formatBlock", "P", "Normal paragraph");
+      mk("Hl", "hiliteColor", "#f5d76e", "Highlight");
+      mk("•", "insertUnorderedList", null, "Bulleted list");
+      mk("1.", "insertOrderedList", null, "Numbered list");
+      mk("⟶", "indent", null, "Indent");
+      mk("⟵", "outdent", null, "Outdent");
+      mk("—", "insertHorizontalRule", null, "Horizontal rule");
+
+      const sep = document.createElement("span");
+      sep.className = "ms-tb-sep";
+      toolbar.appendChild(sep);
+
+      const fontSel = document.createElement("select");
+      fontSel.className = "ms-tb-select";
+      fontSel.title = "Font";
+      [["Georgia, serif", "Georgia"], ["'Times New Roman', serif", "Times"], ["Helvetica, Arial, sans-serif", "Helvetica"], ["'Courier New', monospace", "Courier"]].forEach(([val, label]) => {
+        const o = document.createElement("option");
+        o.value = val;
+        o.textContent = label;
+        fontSel.appendChild(o);
+      });
+      fontSel.addEventListener("change", () => applyFormat(editor, "fontName", fontSel.value));
+      toolbar.appendChild(fontSel);
+
+      const sizeSel = document.createElement("select");
+      sizeSel.className = "ms-tb-select";
+      sizeSel.title = "Size";
+      [["1em", "Normal"], ["1.15em", "Larger"], ["1.35em", "Large"], ["1.6em", "Largest"]].forEach(([val, label]) => {
+        const o = document.createElement("option");
+        o.value = val;
+        o.textContent = label;
+        sizeSel.appendChild(o);
+      });
+      sizeSel.addEventListener("change", () => {
+        editor.focus();
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount && !sel.isCollapsed) {
+          const range = sel.getRangeAt(0);
+          const span = document.createElement("span");
+          span.style.fontSize = sizeSel.value;
+          try { range.surroundContents(span); } catch (e) {}
+        }
+      });
+      toolbar.appendChild(sizeSel);
+
+      overlay.appendChild(toolbar);
+
       const body = document.createElement("div");
       body.className = "entry-body";
+
       const titleInput = document.createElement("input");
       titleInput.className = "title-input";
       titleInput.value = chapter.chapterTitle || "Chapter";
       body.appendChild(titleInput);
-      const textarea = document.createElement("textarea");
-      textarea.className = "summary-input";
-      textarea.style.minHeight = "55vh";
-      textarea.value = chapter.body || "";
-      textarea.placeholder = "Begin your chapter…";
-      body.appendChild(textarea);
+
+      const editor = document.createElement("div");
+      editor.className = "ms-richtext";
+      editor.contentEditable = "true";
+      editor.setAttribute("spellcheck", "true");
+      editor.innerHTML = chapter.bodyHtml || chapter.body || "";
+      if (!editor.innerHTML) {
+        editor.innerHTML = "<p>Begin your chapter…</p>";
+      }
+      body.appendChild(editor);
 
       const linksRow = document.createElement("div");
       linksRow.className = "tag-row";
@@ -1969,7 +2126,7 @@
       hint.style.fontSize = "0.8rem";
       hint.style.color = "var(--ink-soft)";
       hint.style.marginTop = "0.4rem";
-      hint.textContent = "Tap @ to link a Character, Location, Artefact, Organisation, Event, Lore entry, World, Arc or Note.";
+      hint.textContent = "Tap inside the chapter to place the cursor, then use the toolbar. To format text, select it first, then tap a toolbar button. @ links to any record.";
       body.appendChild(hint);
 
       linkBtn.addEventListener("click", () => {
@@ -1977,11 +2134,19 @@
           chapter.links = chapter.links || [];
           chapter.links.push(ref);
           const insert = `@${ref.title} `;
-          const start = textarea.selectionStart || textarea.value.length;
-          const end = textarea.selectionEnd || textarea.value.length;
-          textarea.value = textarea.value.slice(0, start) + insert + textarea.value.slice(end);
-          textarea.focus();
-          textarea.selectionStart = textarea.selectionEnd = start + insert.length;
+          editor.focus();
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount) {
+            const range = sel.getRangeAt(0);
+            range.deleteContents();
+            range.insertNode(document.createTextNode(insert));
+            range.setStartAfter(range.endContainer);
+            range.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(range);
+          } else {
+            editor.innerHTML += insert;
+          }
           rerenderLinks();
         });
       });
@@ -3099,8 +3264,9 @@
             lines.push("");
 
             if (store === "manuscript") {
-              if (it.body) {
-                lines.push(it.body);
+              const body = it.bodyHtml || it.body || "";
+              if (body) {
+                lines.push(body);
                 lines.push("");
               }
             } else if (store === "wiki") {
