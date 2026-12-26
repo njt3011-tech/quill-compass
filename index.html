@@ -44,6 +44,7 @@
     .btn { display:inline-flex; align-items:center; gap:0.4rem; font-family:inherit; font-size:0.95rem; padding:0.55rem 1rem; border-radius:var(--radius); border:1px solid var(--border); background:var(--paper-2); color:var(--ink); cursor:pointer; }
     .btn.primary { background:var(--ink); color:var(--paper); border-color:var(--ink); }
     .btn.danger { color:var(--danger); border-color:var(--danger); }
+    .btn.small { padding:0.35rem 0.7rem; font-size:0.85rem; }
     .card-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:1rem; }
     .card { background:var(--paper-2); border:1px solid var(--border); border-radius:var(--radius); padding:0.85rem 1rem; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:0.4rem; }
     .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; }
@@ -135,6 +136,60 @@
     .defs-desc { font-size:0.9rem; color:var(--ink-soft); margin-top:0.2rem; line-height:1.45; }
     .ref-block { margin-top:1.25rem; padding-top:0.75rem; border-top:1px solid var(--border); }
     .ref-label { font-size:0.72rem; font-weight:bold; letter-spacing:1px; text-transform:uppercase; color:var(--brass); margin-bottom:0.4rem; }
+
+    /* Timeline era grouping */
+    .era-group { margin-bottom:0.5rem; }
+    .era-header {
+      display:flex; justify-content:space-between; align-items:center; gap:0.5rem;
+      padding:0.6rem 0.8rem; background:var(--paper-2);
+      border:1px solid var(--border); border-left:4px solid var(--brass);
+      border-radius:var(--radius-sm); cursor:pointer; margin-bottom:0.5rem;
+    }
+    .era-header .era-name { font-weight:bold; font-size:0.95rem; letter-spacing:0.4px; }
+    .era-header .era-count { font-size:0.75rem; color:var(--ink-soft); }
+    .era-body.hidden { display:none; }
+    .era-filter-row { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem; flex-wrap:wrap; }
+    .era-filter-row select {
+      font-family:inherit; font-size:0.9rem; padding:0.4rem 0.6rem;
+      border:1px solid var(--border); border-radius:var(--radius-sm);
+      background:var(--paper-2); color:var(--ink);
+    }
+
+    /* Reorder controls */
+    .reorder-row { display:flex; gap:0.25rem; }
+    .reorder-btn {
+      background:transparent; border:1px solid var(--border); border-radius:var(--radius-sm);
+      padding:0.15rem 0.45rem; font-family:inherit; font-size:0.85rem;
+      color:var(--ink-soft); cursor:pointer;
+    }
+    .reorder-btn:hover { border-color:var(--brass); color:var(--brass); }
+    .reorder-btn:disabled { opacity:0.35; cursor:default; }
+
+    /* Sort bar */
+    .sort-bar { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem; flex-wrap:wrap; font-size:0.85rem; color:var(--ink-soft); }
+    .sort-bar select { font-family:inherit; font-size:0.9rem; padding:0.35rem 0.55rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--paper-2); color:var(--ink); }
+
+    /* Relationship visual picker */
+    .rel-picker-row {
+      display:grid; grid-template-columns:1fr auto; gap:0.4rem; align-items:center;
+      padding:0.35rem 0.5rem; border:1px solid var(--border); border-radius:var(--radius-sm);
+      background:var(--paper); margin-bottom:0.35rem;
+    }
+    .rel-picker-row .rel-picker-name { font-size:0.92rem; }
+    .rel-picker-row select { font-family:inherit; font-size:0.82rem; padding:0.3rem 0.5rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--paper-2); color:var(--ink); }
+    .rel-existing {
+      display:grid; grid-template-columns:1fr 1fr 1fr 24px; gap:0.35rem; align-items:center;
+      padding:0.4rem 0; border-bottom:1px solid var(--border);
+    }
+    .rel-existing select, .rel-existing input {
+      font-family:inherit; font-size:0.85rem; padding:0.35rem 0.5rem;
+      border:1px solid var(--border); border-radius:var(--radius-sm);
+      background:var(--paper); color:var(--ink);
+    }
+    .rel-existing button {
+      background:transparent; border:none; cursor:pointer; color:var(--danger); font-size:1rem;
+    }
+
     @media (max-width:780px) {
       .layout { flex-direction:column; }
       .sidebar { width:100%; height:auto; flex-direction:row; align-items:center; padding:0.75rem 1rem; position:static; flex-wrap:wrap; gap:0.75rem; }
@@ -142,6 +197,8 @@
       .sidebar-footer { flex-direction:row; border-top:none; padding-top:0; flex-wrap:wrap; }
       .brand-sub { display:none; }
       .main { padding:1rem; }
+      .rel-existing { grid-template-columns:1fr 1fr; gap:0.4rem; }
+      .rel-existing button { grid-column:1 / -1; justify-self:end; }
     }
   </style>
 </head>
@@ -316,6 +373,8 @@
     const STATUS_OPTIONS = ["Active", "Historical", "Lost", "Destroyed", "Sealed", "Unknown"];
     const ARC_TYPES = ["Main Plot", "Subplot", "Character Arc", "Mystery", "Romance", "Faction Arc", "Series Arc", "Other"];
     const ARC_STATUS = ["Planned", "Drafting", "Done", "On hold", "Other"];
+    const ERA_OPTIONS = ["Pre-Orin Era","Orin Era","Aethren Era","Late Aethren Era","Great Burial","Post-Burial Era","Early Keeper Era","Medieval Era","Early Modern Era","Modern Era","Present Day","Other"];
+    const REL_TYPES = ["ally","rival","mentor","student","family","love interest","enemy","friend","other"];
 
     const COMMON_TAIL = [
       { name: "canon", label: "Canon status", type: "select", options: CANON_OPTIONS },
@@ -468,6 +527,7 @@
         { name: "arc", label: "Character arc", type: "textarea" },
         { name: "fate", label: "Fate", type: "textarea" },
         { name: "narrativeSignificance", label: "Narrative significance", type: "textarea" },
+        { name: "relationships", label: "Relationships", type: "relationships" },
         { name: "tags", label: "Tags (comma separated)", type: "text" },
         ...COMMON_TAIL,
       ],
@@ -475,7 +535,7 @@
         { name: "title", label: "Name", type: "text", required: true },
         { name: "date", label: "Date or approximate period", type: "text" },
         { name: "sortKey", label: "Sort key (number)", type: "text" },
-        { name: "era", label: "Historical era", type: "select", options: ["Pre-Orin Era","Orin Era","Aethren Era","Late Aethren Era","Great Burial","Post-Burial Era","Early Keeper Era","Medieval Era","Early Modern Era","Modern Era","Present Day","Other"] },
+        { name: "era", label: "Historical era", type: "select", options: ERA_OPTIONS },
         { name: "location", label: "Location", type: "text" },
         { name: "people", label: "People and factions involved", type: "textarea" },
         { name: "cause", label: "Cause", type: "textarea" },
@@ -495,7 +555,7 @@
         { name: "name", label: "Name", type: "text", required: true },
         { name: "coords", label: "Location and coordinates", type: "text" },
         { name: "world", label: "World", type: "select", options: WORLD_OPTIONS },
-        { name: "era", label: "Historical era", type: "select", options: ["Pre-Orin Era","Orin Era","Aethren Era","Late Aethren Era","Great Burial","Post-Burial Era","Early Keeper Era","Medieval Era","Early Modern Era","Modern Era","Present Day","Other"] },
+        { name: "era", label: "Historical era", type: "select", options: ERA_OPTIONS },
         { name: "origin", label: "Origin and purpose", type: "textarea" },
         { name: "physical", label: "Physical description", type: "textarea" },
         { name: "architecture", label: "Architecture", type: "textarea" },
@@ -717,7 +777,16 @@
       { id: "notes", label: "Notes" },
     ];
 
-    const state = { view: "worlds", search: "", wikiCat: "history", wikiEditing: null, wikiReading: false };
+    const state = {
+      view: "worlds",
+      search: "",
+      wikiCat: "history",
+      wikiEditing: null,
+      wikiReading: false,
+      sort: "name",
+      eraView: "all",
+      collapsedEras: {}
+    };
     let editingId = null;
     let currentStore = null;
 
@@ -779,6 +848,8 @@
         btn.classList.add("active");
         state.view = btn.dataset.view;
         state.search = "";
+        state.sort = "name";
+        state.eraView = "all";
         document.getElementById("search-input").value = "";
         renderView();
       });
@@ -810,7 +881,7 @@
         addLabel.textContent = "New Character";
       } else if (state.view === "events") {
         titleEl.textContent = "Timeline";
-        subEl.textContent = "Chronology of the tale, oldest to newest.";
+        subEl.textContent = "Chronology of the tale, grouped by era.";
         addLabel.textContent = "New Event";
       } else if (state.view === "locations") {
         titleEl.textContent = "Locations";
@@ -871,14 +942,62 @@
       defsBtn.addEventListener("click", () => openDefs(state.view));
       area.appendChild(defsBtn);
 
+      if (state.view === "events") {
+        const eraFilter = document.createElement("div");
+        eraFilter.className = "era-filter-row";
+        const eraSel = document.createElement("select");
+        const optAll = document.createElement("option");
+        optAll.value = "all";
+        optAll.textContent = "All eras";
+        eraSel.appendChild(optAll);
+        const eras = ERA_OPTIONS;
+        for (const e of eras) {
+          const o = document.createElement("option");
+          o.value = e;
+          o.textContent = e;
+          if (e === state.eraView) o.selected = true;
+          eraSel.appendChild(o);
+        }
+        eraSel.addEventListener("change", () => {
+          state.eraView = eraSel.value;
+          renderView();
+        });
+        eraFilter.appendChild(eraSel);
+        area.appendChild(eraFilter);
+
+        const wrap = document.createElement("div");
+        area.appendChild(wrap);
+        await renderTimeline(wrap);
+        return;
+      }
+
+      const sortBar = document.createElement("div");
+      sortBar.className = "sort-bar";
+      sortBar.innerHTML = `<span>Sort:</span>`;
+      const sortSel = document.createElement("select");
+      const sorts = [
+        { id: "name", label: "Name" },
+        { id: "canon", label: "Canon status" },
+        { id: "edited", label: "Recently edited" },
+        { id: "manual", label: "Manual order" }
+      ];
+      for (const s of sorts) {
+        const o = document.createElement("option");
+        o.value = s.id;
+        o.textContent = s.label;
+        if (s.id === state.sort) o.selected = true;
+        sortSel.appendChild(o);
+      }
+      sortSel.addEventListener("change", () => {
+        state.sort = sortSel.value;
+        renderView();
+      });
+      sortBar.appendChild(sortSel);
+      area.appendChild(sortBar);
+
       const wrap = document.createElement("div");
       area.appendChild(wrap);
-
-      if (state.view === "events") {
-        await renderTimeline(wrap);
-      } else {
-        await renderGrid(state.view, wrap);
-      }
+      await renderGrid(state.view, wrap);
     }
 
     function passesSearch(item) {
@@ -952,7 +1071,26 @@
       }
     }
 
-    function makeCard(store, item, showView) {
+    function sortItems(store, items) {
+      const sorted = [...items];
+      if (state.sort === "canon") {
+        const order = { "Established": 0, "Provisional": 1, "Unknown": 2, "Superseded": 3 };
+        sorted.sort((a, b) => (order[a.canon] ?? 9) - (order[b.canon] ?? 9) || (a.name || a.title || "").localeCompare(b.name || b.title || ""));
+      } else if (state.sort === "edited") {
+        sorted.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+      } else if (state.sort === "manual") {
+        sorted.sort((a, b) => {
+          const oa = typeof a.order === "number" ? a.order : Number.MAX_SAFE_INTEGER;
+          const ob = typeof b.order === "number" ? b.order : Number.MAX_SAFE_INTEGER;
+          return oa - ob;
+        });
+      } else {
+        sorted.sort((a, b) => (a.name || a.title || "").localeCompare(b.name || b.title || ""));
+      }
+      return sorted;
+    }
+
+    function makeCard(store, item, showView, siblings, idx) {
       const card = document.createElement("div");
       card.className = "card";
 
@@ -1070,13 +1208,51 @@
       });
       actions.appendChild(delBtn);
 
+      if (siblings && siblings.length > 1) {
+        const reorderRow = document.createElement("div");
+        reorderRow.className = "reorder-row";
+
+        const up = document.createElement("button");
+        up.className = "reorder-btn";
+        up.textContent = "↑";
+        up.title = "Move up";
+        up.disabled = idx === 0;
+        up.addEventListener("click", () => reorder(store, siblings, idx, -1));
+
+        const down = document.createElement("button");
+        down.className = "reorder-btn";
+        down.textContent = "↓";
+        down.title = "Move down";
+        down.disabled = idx === siblings.length - 1;
+        down.addEventListener("click", () => reorder(store, siblings, idx, 1));
+
+        reorderRow.appendChild(up);
+        reorderRow.appendChild(down);
+        actions.appendChild(reorderRow);
+      }
+
       card.appendChild(actions);
       return card;
     }
 
+    async function reorder(store, siblings, idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= siblings.length) return;
+      siblings.forEach((s, i) => {
+        if (typeof s.order !== "number") s.order = i;
+      });
+      const tmp = siblings[idx].order;
+      siblings[idx].order = siblings[target].order;
+      siblings[target].order = tmp;
+      await dbPut(store, siblings[idx]);
+      await dbPut(store, siblings[target]);
+      state.sort = "manual";
+      renderView();
+    }
+
     async function renderGrid(store, container) {
-      const items = (await dbGetAll(store)).filter(passesSearch);
-      items.sort((a, b) => (a.name || a.title || "").localeCompare(b.name || b.title || ""));
+      const all = await dbGetAll(store);
+      const items = sortItems(store, all.filter(passesSearch));
       const grid = document.createElement("div");
       grid.className = "card-grid";
       container.appendChild(grid);
@@ -1089,12 +1265,13 @@
         return;
       }
 
-      items.forEach(item => grid.appendChild(makeCard(store, item, true)));
+      items.forEach((item, idx) => grid.appendChild(makeCard(store, item, true, items, idx)));
     }
 
     async function renderTimeline(container) {
-      const items = (await dbGetAll("events")).filter(passesSearch);
-      if (!items.length) {
+      const all = (await dbGetAll("events")).filter(passesSearch);
+
+      if (!all.length) {
         const empty = document.createElement("div");
         empty.className = "empty";
         empty.textContent = "No events yet.";
@@ -1102,7 +1279,7 @@
         return;
       }
 
-      items.sort((a, b) => {
+      const sortChrono = (arr) => arr.sort((a, b) => {
         const ka = parseFloat(a.sortKey);
         const kb = parseFloat(b.sortKey);
         const aHas = !isNaN(ka), bHas = !isNaN(kb);
@@ -1114,11 +1291,7 @@
         return (a.title || "").localeCompare(b.title || "");
       });
 
-      const tl = document.createElement("div");
-      tl.className = "timeline";
-      container.appendChild(tl);
-
-      for (const ev of items) {
+      const renderEventCard = (ev) => {
         const item = document.createElement("div");
         item.className = "tl-item";
 
@@ -1194,8 +1367,51 @@
         });
         actions.appendChild(delBtn);
         item.appendChild(actions);
+        return item;
+      };
 
-        tl.appendChild(item);
+      if (state.eraView === "all") {
+        const eraOrder = ERA_OPTIONS;
+        const groups = new Map();
+        for (const ev of all) {
+          const key = ev.era || "Other";
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(ev);
+        }
+
+        for (const era of eraOrder) {
+          if (!groups.has(era)) continue;
+          const evs = groups.get(era);
+          sortChrono(evs);
+          const collapsed = !!state.collapsedEras[era];
+
+          const eraDiv = document.createElement("div");
+          eraDiv.className = "era-group";
+          const header = document.createElement("div");
+          header.className = "era-header";
+          header.innerHTML = `<span class="era-name">${collapsed ? "▸" : "▾"} ${era}</span><span class="era-count">${evs.length} event${evs.length === 1 ? "" : "s"}</span>`;
+          header.addEventListener("click", () => {
+            state.collapsedEras[era] = !state.collapsedEras[era];
+            renderView();
+          });
+          eraDiv.appendChild(header);
+
+          const body = document.createElement("div");
+          body.className = "era-body" + (collapsed ? " hidden" : "");
+          const tl = document.createElement("div");
+          tl.className = "timeline";
+          for (const ev of evs) tl.appendChild(renderEventCard(ev));
+          body.appendChild(tl);
+          eraDiv.appendChild(body);
+          container.appendChild(eraDiv);
+        }
+      } else {
+        const evs = all.filter(e => (e.era || "Other") === state.eraView);
+        sortChrono(evs);
+        const tl = document.createElement("div");
+        tl.className = "timeline";
+        for (const ev of evs) tl.appendChild(renderEventCard(ev));
+        container.appendChild(tl);
       }
     }
 
@@ -2403,10 +2619,177 @@
       }
     }
 
+    async function buildRelationshipsEditor(field, currentId) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "field";
+      const label = document.createElement("label");
+      label.textContent = field.label;
+      wrapper.appendChild(label);
+
+      const list = document.createElement("div");
+      list.dataset.relField = field.name;
+
+      const chars = await dbGetAll("characters");
+      const others = chars.filter(c => c.id !== currentId).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+
+      const addRow = (targetId = "", type = "", note = "") => {
+        const row = document.createElement("div");
+        row.className = "rel-existing";
+
+        const sel = document.createElement("select");
+        const blank = document.createElement("option");
+        blank.value = ""; blank.textContent = "— character —";
+        sel.appendChild(blank);
+        for (const c of others) {
+          const o = document.createElement("option");
+          o.value = c.id;
+          o.textContent = c.name || "(Untitled)";
+          if (c.id === targetId) o.selected = true;
+          sel.appendChild(o);
+        }
+
+        const typeSel = document.createElement("select");
+        for (const t of REL_TYPES) {
+          const o = document.createElement("option");
+          o.value = t; o.textContent = t;
+          if (t === type) o.selected = true;
+          typeSel.appendChild(o);
+        }
+
+        const noteInput = document.createElement("input");
+        noteInput.type = "text";
+        noteInput.placeholder = "note";
+        noteInput.value = note;
+
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.textContent = "✕";
+        rm.title = "Remove";
+        rm.addEventListener("click", () => row.remove());
+
+        row.appendChild(sel);
+        row.appendChild(typeSel);
+        row.appendChild(noteInput);
+        row.appendChild(rm);
+        list.appendChild(row);
+      };
+
+      wrapper.appendChild(list);
+
+      const bar = document.createElement("div");
+      bar.className = "actions-row";
+      bar.style.borderTop = "none";
+      bar.style.padding = "0.4rem 0";
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "link-btn";
+      addBtn.textContent = "+ ADD RELATIONSHIP";
+      addBtn.addEventListener("click", () => addRow());
+      bar.appendChild(addBtn);
+
+      const visualBtn = document.createElement("button");
+      visualBtn.type = "button";
+      visualBtn.className = "link-btn";
+      visualBtn.textContent = "LINK VISUALLY";
+      visualBtn.addEventListener("click", () => openRelationshipVisualPicker(wrapper, others, currentId));
+      bar.appendChild(visualBtn);
+
+      wrapper.appendChild(bar);
+
+      wrapper._populateRelationships = (rels = []) => {
+        list.innerHTML = "";
+        for (const r of rels) addRow(r.targetId, r.type, r.note || "");
+      };
+      wrapper._addRelationship = (targetId, type, note) => addRow(targetId, type, note || "");
+
+      return wrapper;
+    }
+
+    async function openRelationshipVisualPicker(wrapper, others, currentId) {
+      const overlay = document.createElement("div");
+      overlay.className = "modal";
+      overlay.style.zIndex = "220";
+      const content = document.createElement("div");
+      content.className = "modal-content";
+      content.style.width = "min(560px,100%)";
+
+      const header = document.createElement("div");
+      header.className = "modal-header";
+      const h3 = document.createElement("h3");
+      h3.textContent = "Link characters";
+      header.appendChild(h3);
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "icon-btn";
+      closeBtn.textContent = "✕";
+      closeBtn.addEventListener("click", () => overlay.remove());
+      header.appendChild(closeBtn);
+      content.appendChild(header);
+
+      const body = document.createElement("div");
+      body.style.padding = "1.25rem";
+      body.style.display = "flex";
+      body.style.flexDirection = "column";
+      body.style.gap = "0.4rem";
+
+      if (!others.length) {
+        const p = document.createElement("p");
+        p.textContent = "No other characters to link to.";
+        p.style.color = "var(--ink-soft)";
+        body.appendChild(p);
+      } else {
+        for (const c of others) {
+          const row = document.createElement("div");
+          row.className = "rel-picker-row";
+          const nm = document.createElement("span");
+          nm.className = "rel-picker-name";
+          nm.textContent = c.name || "(Untitled)";
+          row.appendChild(nm);
+
+          const typeSel = document.createElement("select");
+          for (const t of REL_TYPES) {
+            const o = document.createElement("option");
+            o.value = t; o.textContent = t;
+            typeSel.appendChild(o);
+          }
+          row.appendChild(typeSel);
+
+          const linkBtn = document.createElement("button");
+          linkBtn.type = "button";
+          linkBtn.className = "btn small";
+          linkBtn.textContent = "Link";
+          linkBtn.addEventListener("click", () => {
+            if (wrapper._addRelationship) wrapper._addRelationship(c.id, typeSel.value, "");
+            linkBtn.textContent = "Linked";
+            linkBtn.disabled = true;
+          });
+          row.appendChild(linkBtn);
+
+          body.appendChild(row);
+        }
+      }
+
+      const doneBtn = document.createElement("button");
+      doneBtn.className = "btn primary";
+      doneBtn.style.marginTop = "0.75rem";
+      doneBtn.textContent = "Done";
+      doneBtn.addEventListener("click", () => overlay.remove());
+      body.appendChild(doneBtn);
+
+      content.appendChild(body);
+      overlay.appendChild(content);
+      document.body.appendChild(overlay);
+    }
+
     async function buildFormFields(store) {
       const fieldsEl = document.getElementById("form-fields");
       fieldsEl.innerHTML = "";
       for (const field of SCHEMAS[store]) {
+        if (field.type === "relationships") {
+          fieldsEl.appendChild(await buildRelationshipsEditor(field, editingId));
+          continue;
+        }
+
         if (field.type === "image") {
           const wrapper = document.createElement("div");
           wrapper.className = "field";
@@ -2551,6 +2934,16 @@
 
       if (item) {
         for (const field of SCHEMAS[store]) {
+          if (field.type === "relationships") {
+            const allFields = document.querySelectorAll("#form-fields > .field");
+            for (const f of allFields) {
+              if (f._populateRelationships) {
+                f._populateRelationships(item[field.name] || []);
+                break;
+              }
+            }
+            continue;
+          }
           if (field.type === "image") {
             const picker = document.querySelector(`[data-image-field="${field.name}"]`);
             const wrapper = picker?.closest(".field");
@@ -2591,8 +2984,34 @@
       const data = { id: editingId || uid(), createdAt: Date.now(), updatedAt: Date.now() };
       const existing = editingId ? (await dbGetAll(currentStore)).find(i => i.id === editingId) : null;
       if (existing?.favourite) data.favourite = true;
+      if (existing?.order !== undefined) data.order = existing.order;
 
       for (const field of SCHEMAS[currentStore]) {
+        if (field.type === "relationships") {
+          const allFields = document.querySelectorAll("#form-fields > .field");
+          let found = null;
+          for (const f of allFields) {
+            if (f._populateRelationships) { found = f; break; }
+          }
+          const rels = [];
+          if (found) {
+            const rows = found.querySelectorAll(".rel-existing");
+            rows.forEach(row => {
+              const selects = row.querySelectorAll("select");
+              const sel = selects[0];
+              const typeSel = selects[1];
+              const noteInput = row.querySelector("input");
+              if (!sel.value) return;
+              rels.push({
+                targetId: sel.value,
+                type: typeSel ? typeSel.value : "other",
+                note: noteInput ? noteInput.value.trim() : "",
+              });
+            });
+          }
+          data[field.name] = rels;
+          continue;
+        }
         if (field.type === "image") {
           const picker = document.querySelector(`[data-image-field="${field.name}"]`);
           data[field.name] = picker?.dataset.imageValue || "";
@@ -2702,7 +3121,15 @@
               for (const f of schema) {
                 const val = it[f.name];
                 if (val === undefined || val === null || val === "") continue;
-                if (Array.isArray(val)) {
+                if (f.type === "relationships") {
+                  if (!Array.isArray(val) || !val.length) continue;
+                  lines.push("- **" + f.label + ":**");
+                  for (const r of val) {
+                    const target = await dbGet("characters", r.targetId);
+                    const nm = target ? (target.name || "(Untitled)") : "(missing)";
+                    lines.push("  - " + nm + " — " + r.type + (r.note ? " (" + r.note + ")" : ""));
+                  }
+                } else if (Array.isArray(val)) {
                   if (!val.length) continue;
                   lines.push("- **" + f.label + ":** " + val.join(", "));
                 } else if (f.type === "image") {
